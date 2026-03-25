@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análisis de Funciones · Herramienta Matemática</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@300;400;500&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+:root {
+  --bg:#0d0f14; --surface:#13161e; --card:#181c26; --border:#252a38;
+  --accent:#e8c84a; --accent2:#5b8dee; --accent3:#e05c7a;
+  --text:#e8e6df; --muted:#7a7f94; --success:#4ecb8d; --step-bg:#0f1219;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Crimson Pro',serif;font-size:17px;line-height:1.7;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(92,141,238,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(92,141,238,.03) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0;}
+.container{max-width:960px;margin:0 auto;padding:40px 24px 80px;position:relative;z-index:1;}
+
+/* KaTeX overrides for dark theme */
+.katex { color: var(--text); font-size: 1em; }
+.katex-display { color: var(--text); margin: 10px 0; overflow-x: auto; overflow-y: hidden; }
+.katex-display > .katex { text-align: left; }
+.formal-def .katex { color: #b8d0ff; font-size: 1.05em; }
+.result-value .katex { color: var(--text); }
+.step-text .katex { color: var(--text); }
+.theory-block .katex { color: #c0d4ee; }
+
+/* HEADER */
+header{text-align:center;margin-bottom:52px;padding:48px 0 32px;border-bottom:1px solid var(--border);position:relative;}
+header::after{content:'';position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:80px;height:2px;background:var(--accent);}
+.header-tag{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:14px;opacity:.8;}
+h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3rem);font-weight:700;letter-spacing:-.02em;margin-bottom:10px;}
+h1 em{color:var(--accent);font-style:italic;}
+.subtitle{font-size:15px;color:var(--muted);font-style:italic;}
+
+/* TABS */
+.tabs{display:flex;gap:4px;margin-bottom:40px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:4px;}
+.tab{flex:1;padding:10px 6px;text-align:center;cursor:pointer;border-radius:7px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.05em;color:var(--muted);transition:all .2s;border:none;background:none;}
+.tab:hover{color:var(--text);background:var(--border);}
+.tab.active{background:var(--accent);color:#0d0f14;font-weight:500;}
+.section{display:none;} .section.active{display:block;}
+.section-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-style:italic;margin-bottom:4px;}
+.section-desc{color:var(--muted);font-size:14px;margin-bottom:28px;font-style:italic;}
+
+/* EXERCISE LIST */
+.exercise-grid{display:grid;gap:8px;margin-bottom:28px;}
+.exercise-btn{display:flex;align-items:center;gap:14px;padding:13px 18px;background:var(--card);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .2s;text-align:left;width:100%;color:var(--text);}
+.exercise-btn:hover{border-color:var(--accent);background:#1e2330;transform:translateX(4px);}
+.exercise-btn.active-ex{border-color:var(--accent);background:#1e2330;}
+.ex-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);min-width:28px;}
+.ex-formula{font-size:15px;flex:1;line-height:1.4;}
+.ex-formula .katex{font-size:0.95em;}
+.ex-arrow{color:var(--muted);font-size:13px;transition:transform .2s;flex-shrink:0;}
+.exercise-btn:hover .ex-arrow,.exercise-btn.active-ex .ex-arrow{transform:translateX(4px);color:var(--accent);}
+
+/* SOLUTION PANEL */
+.solution-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;animation:slideIn .25s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.sol-header{padding:16px 22px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.sol-title{font-family:'Playfair Display',serif;font-size:.95rem;font-style:italic;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.sol-subtitle{font-family:'JetBrains Mono',monospace;font-size:11px;font-style:normal;color:var(--muted);}
+.close-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:2px 7px;border-radius:4px;transition:color .2s;flex-shrink:0;}
+.close-btn:hover{color:var(--accent3);}
+.sol-body{padding:26px 24px;}
+
+/* FORMAL DEF */
+.formal-def{background:#080c14;border:1px solid var(--accent2);border-radius:10px;padding:18px 22px;margin-bottom:24px;}
+.formal-def-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:var(--accent2);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.formal-def-title::before{content:'';display:inline-block;width:16px;height:1px;background:var(--accent2);}
+.formal-def-body{padding:4px 0;line-height:2.2;}
+.formal-def-note{font-family:'Crimson Pro',serif;font-size:13.5px;color:var(--muted);font-style:italic;margin-top:10px;padding-top:10px;border-top:1px solid rgba(91,141,238,0.15);}
+
+/* STEPS */
+.step{display:flex;gap:14px;margin-bottom:18px;animation:fadeStep .3s ease both;}
+@keyframes fadeStep{from{opacity:0;transform:translateX(-5px)}to{opacity:1;transform:translateX(0)}}
+.step:nth-child(2){animation-delay:.06s}.step:nth-child(3){animation-delay:.12s}
+.step:nth-child(4){animation-delay:.18s}.step:nth-child(5){animation-delay:.24s}
+.step:nth-child(6){animation-delay:.30s}.step:nth-child(7){animation-delay:.36s}
+.step:nth-child(8){animation-delay:.42s}
+.step-num{min-width:24px;height:24px;background:var(--step-bg);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);margin-top:3px;flex-shrink:0;}
+.step-content{flex:1;}
+.step-label{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.1em;color:var(--accent2);text-transform:uppercase;margin-bottom:5px;}
+.step-text{font-size:15.5px;color:var(--text);line-height:1.8;}
+.step-text .katex-display{background:var(--step-bg);border:1px solid var(--border);border-radius:6px;padding:10px 14px;margin:8px 0;}
+
+/* THEORY */
+.theory-block{background:#0d1520;border-left:3px solid var(--accent2);padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:18px;font-size:14px;color:#9caec7;font-style:italic;line-height:1.7;}
+.theory-block strong{color:var(--accent2);font-style:normal;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.06em;display:block;margin-bottom:4px;text-transform:uppercase;}
+
+/* SIGN TABLE */
+.sign-table{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0;}
+.sign-table th{background:var(--step-bg);color:var(--accent2);padding:7px 10px;border:1px solid var(--border);text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.04em;}
+.sign-table td{padding:7px 10px;border:1px solid var(--border);text-align:center;vertical-align:middle;}
+.sign-table td .katex{font-size:0.9em;}
+.sign-table .plus{color:var(--success);font-weight:700;font-family:'JetBrains Mono',monospace;}
+.sign-table .minus{color:var(--accent3);font-weight:700;font-family:'JetBrains Mono',monospace;}
+.sign-table .zero{color:var(--accent);font-family:'JetBrains Mono',monospace;}
+.sign-table .indef{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11px;}
+.sign-table .result-row td{background:rgba(78,203,141,.06);}
+
+/* RESULT */
+.result-box{margin-top:20px;padding:14px 18px;background:#0a1a14;border:1px solid var(--success);border-radius:8px;display:flex;align-items:center;gap:12px;}
+.result-icon{color:var(--success);font-size:16px;}
+.result-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--success);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;}
+.result-value{font-size:15px;color:var(--text);}
+.result-box.dual{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+.result-box.dual .result-part{padding:0 14px;}
+.result-box.dual .result-part:first-child{border-right:1px solid rgba(78,203,141,.3);padding-left:0;}
+
+/* PIECEWISE */
+.piecewise{background:var(--step-bg);border:1px solid var(--border);border-radius:8px;padding:16px 20px;margin:10px 0;}
+.piecewise-row{display:flex;align-items:center;gap:24px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.piecewise-row:last-child{border-bottom:none;}
+.pw-expr{min-width:150px;font-size:15px;}
+.pw-cond{color:var(--muted);font-size:14px;}
+
+/* GRAPH */
+.graph-section{margin-top:32px;border-top:1px solid var(--border);padding-top:26px;}
+.graph-section-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:var(--accent3);text-transform:uppercase;margin-bottom:12px;}
+.graph-wrapper{position:relative;background:#0a0c12;border:1px solid var(--border);border-radius:10px;overflow:hidden;line-height:0;}
+canvas.gc{display:block;width:100%;touch-action:none;cursor:grab;}
+canvas.gc:active{cursor:grabbing;}
+.graph-controls{display:flex;gap:8px;padding:9px 14px;background:var(--card);border-top:1px solid var(--border);align-items:center;flex-wrap:wrap;}
+.graph-btn{padding:5px 12px;background:var(--step-bg);border:1px solid var(--border);border-radius:5px;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:10px;cursor:pointer;transition:all .15s;}
+.graph-btn:hover{border-color:var(--accent2);color:var(--accent2);}
+.graph-coords{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);min-width:170px;}
+.graph-hint{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--muted);}
+.graph-legend{padding:8px 14px;background:var(--card);border-top:1px solid var(--border);display:flex;gap:16px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);}
+.legend-dash{width:16px;height:2px;border-radius:2px;flex-shrink:0;}
+
+.hl-a{color:var(--accent);font-weight:500;}
+.hl-b{color:var(--accent2);}
+.hl-c{color:var(--accent3);}
+.hl-g{color:var(--success);}
+.math-neq{font-size:1.1em;padding:0 3px;vertical-align:middle;}
+/* ═══ INECUACIONES — TABLA FRANCESA ══════════════════════════════════ */
+.inec-method-title { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.12em; color:var(--accent3); text-transform:uppercase; margin-bottom:10px; }
+.french-table-wrap { overflow-x:auto; margin:14px 0; }
+.french-table { border-collapse:collapse; font-size:13.5px; min-width:100%; }
+/* Primera fila = intervalos (encabezado) */
+.french-table thead th { background:#0a0c14; padding:9px 14px; border:1px solid var(--border); text-align:center; font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.03em; white-space:nowrap; color:var(--muted); }
+.french-table thead th:first-child { color:var(--accent2); text-align:left; min-width:100px; }
+/* Celdas de valor crítico en encabezado */
+.french-table thead th.crit-th { background:rgba(232,200,74,.07); color:var(--accent); }
+/* Filas = factores */
+.french-table td { padding:9px 14px; border:1px solid var(--border); text-align:center; vertical-align:middle; }
+.french-table td:first-child { text-align:left; background:#0a0c14; color:var(--accent2); font-size:13px; white-space:nowrap; }
+/* Fila de E(x) resultado */
+.french-table .result-row td { background:rgba(78,203,141,.06); }
+.french-table .result-row td:first-child { color:var(--success); font-weight:600; }
+/* Fila F/V */
+.french-table .fv-row td { background:#080c14; border-top:2px solid var(--border); }
+.french-table .fv-row td:first-child { color:var(--muted); font-size:11px; }
+.ft-v    { color:var(--success); font-weight:800; font-family:'JetBrains Mono',monospace; font-size:14px; }
+.ft-f    { color:var(--accent3); font-weight:800; font-family:'JetBrains Mono',monospace; font-size:14px; }
+.ft-plus  { color:var(--success); font-weight:800; font-family:'JetBrains Mono',monospace; font-size:17px; }
+.ft-minus { color:var(--accent3); font-weight:800; font-family:'JetBrains Mono',monospace; font-size:17px; }
+.ft-zero  { color:var(--accent);  font-weight:700; font-family:'JetBrains Mono',monospace; font-size:15px; }
+.ft-indef { color:var(--muted);   font-family:'JetBrains Mono',monospace; font-size:12px; }
+.alt-method { background:#0d1a0d; border:1px solid rgba(78,203,141,.3); border-radius:8px; padding:16px 20px; margin-top:20px; }
+.alt-method-title { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.12em; color:var(--success); text-transform:uppercase; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+.alt-method-title::before { content:''; display:inline-block; width:14px; height:1px; background:var(--success); }
+
+/* ═══ ANIMATION SECTION ═══════════════════════════════════════════════ */
+.anim-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-top: 8px; animation: slideIn .25s ease; }
+.anim-header { padding: 16px 22px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.anim-title { font-family: 'Playfair Display', serif; font-size: .95rem; font-style: italic; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.anim-body { padding: 20px 22px; }
+.anim-canvas-wrap { background: #0a0c12; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; line-height: 0; position: relative; }
+canvas.anim-canvas { display: block; width: 100%; }
+/* step pills row */
+.anim-steps-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 12px; }
+.anim-step-pill { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--step-bg); font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); cursor: pointer; transition: all .2s; white-space: nowrap; }
+.anim-step-pill:hover { border-color: var(--accent2); color: var(--accent2); }
+.anim-step-pill.active-pill { background: var(--accent2); color: #0d0f14; border-color: var(--accent2); font-weight: 500; }
+/* explanation card */
+.anim-explain { background: #0d1520; border-left: 3px solid var(--accent2); border-radius: 0 8px 8px 0; padding: 14px 18px; margin-top: 12px; min-height: 60px; transition: all .3s; }
+.anim-explain-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .1em; color: var(--accent2); text-transform: uppercase; margin-bottom: 6px; }
+.anim-explain-text { font-size: 15px; color: var(--text); line-height: 1.7; }
+.anim-explain-text .katex { font-size: .95em; }
+/* playback controls */
+.anim-controls { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.anim-btn { padding: 7px 16px; border-radius: 6px; border: 1px solid var(--border); background: var(--step-bg); color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 11px; cursor: pointer; transition: all .2s; }
+.anim-btn:hover { border-color: var(--accent); color: var(--accent); }
+.anim-btn.play-btn { background: var(--accent); color: #0d0f14; border-color: var(--accent); font-weight: 500; }
+.anim-btn.play-btn:hover { background: #f0d45c; }
+.anim-progress { flex: 1; min-width: 120px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.anim-progress-bar { height: 100%; background: var(--accent2); border-radius: 2px; transition: width .15s; }
+.anim-speed { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
+
+
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+@media(max-width:600px){
+  .tabs{flex-wrap:wrap;}.tab{font-size:9px;padding:7px 3px;}
+  h1{font-size:1.7rem;}
+  .result-box.dual{grid-template-columns:1fr;}
+  .result-box.dual .result-part:first-child{border-right:none;border-bottom:1px solid rgba(78,203,141,.3);padding-bottom:10px;margin-bottom:10px;}
+  .step-text .katex-display{padding:8px 10px;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="header-tag">Herramienta Matemática · Análisis Riguroso</div>
+  <h1>Análisis de <em>Funciones</em></h1>
+  <p class="subtitle">Definición formal · Dominio · Recorrido · Gráficas interactivas</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('dominio',this)">1. DOMINIO</button>
+  <button class="tab" onclick="showTab('domrec',this)">2. DOM + REC</button>
+  <button class="tab" onclick="showTab('inecuaciones',this)">3. INECUACIONES</button>
+  <button class="tab" onclick="showTab('graficas',this)">4. GRÁFICAS</button>
+  <button class="tab" onclick="showTab('aplicacion',this)">5. APLICACIÓN</button>
+</div>
+
+<div id="tab-dominio" class="section active">
+  <div class="section-title">Determine el dominio</div>
+  <p class="section-desc">Haz clic en un ejercicio para ver la solución con definición formal, desarrollo riguroso y gráfica interactiva.</p>
+  <div class="exercise-grid" id="grid-dominio"></div>
+  <div id="sol-dominio"></div>
+</div>
+<div id="tab-domrec" class="section">
+  <div class="section-title">Determine el dominio y recorrido</div>
+  <p class="section-desc">Análisis completo con verificación algebraica formal y simulación gráfica.</p>
+  <div class="exercise-grid" id="grid-domrec"></div>
+  <div id="sol-domrec"></div>
+</div>
+
+<div id="tab-inecuaciones" class="section">
+  <div class="section-title">Inecuaciones — Tabla Francesa</div>
+  <p class="section-desc">Método riguroso: expresión ≥ 0, factorización, valores críticos, tabla de signos, conjunto solución.</p>
+  <div class="exercise-grid" id="grid-inec"></div>
+  <div id="sol-inec"></div>
+</div>
+
+<div id="tab-graficas" class="section">
+  <div class="section-title">Trace la gráfica</div>
+  <p class="section-desc">Animaciones paso a paso — partiendo de la función base y aplicando transformaciones sucesivas.</p>
+  <div class="exercise-grid" id="grid-graficas"></div>
+  <div id="sol-graficas"></div>
+</div>
+<div id="tab-aplicacion" class="section">
+  <div class="section-title">Problemas de Aplicación</div>
+  <p class="section-desc">Modelamiento matemático con inecuaciones — solución detallada y simulación animada.</p>
+  <div class="exercise-grid" id="grid-aplic"></div>
+  <div id="sol-aplic"></div>
+</div>
+</div><!-- /container -->
+
+<script>
+/* ================================================================
+   KaTeX helper — renders inline and display math
+   ================================================================ */
+function K(tex, display=false) {
+  try {
+    return katex.renderToString(tex, { throwOnError: false, displayMode: display });
+  } catch(e) {
+    return tex;
+  }
+}
+// Shorthand
+const ki = tex => K(tex, false);   // inline
+const kd = tex => K(tex, true);    // display block
+
+/* ================================================================
+   GRAPH ENGINE
+   ================================================================ */
+const GRAPHS = {};
+
+class Graph {
+  constructor(id, fns, vp) {
+    this.id = id; this.fns = fns;
+    this.vp = {...vp}; this.dVP = {...vp};
+    this.canvas = document.getElementById(id);
+    if (!this.canvas) return;
+    this.ctx = this.canvas.getContext('2d');
+    this.dragging = false; this.lastP = null;
+    this._size(); this._bind(); this.draw();
+  }
+  _size() {
+    const w = this.canvas.parentElement.clientWidth || 700;
+    const h = Math.round(w * 0.48);
+    this.canvas.width = w; this.canvas.height = h;
+    this.canvas.style.height = h + 'px';
+  }
+  toC(x,y) {
+    const W=this.canvas.width,H=this.canvas.height,v=this.vp;
+    return [(x-v.x0)/(v.x1-v.x0)*W, H-(y-v.y0)/(v.y1-v.y0)*H];
+  }
+  toW(cx,cy) {
+    const W=this.canvas.width,H=this.canvas.height,v=this.vp;
+    return [cx/W*(v.x1-v.x0)+v.x0, (H-cy)/H*(v.y1-v.y0)+v.y0];
+  }
+  draw() {
+    const c=this.ctx,W=this.canvas.width,H=this.canvas.height,v=this.vp;
+    c.fillStyle='#0a0c12'; c.fillRect(0,0,W,H);
+    this._grid(c,W,H,v); this._axes(c,W,H,v);
+    this.fns.forEach(f=>this._curve(c,W,H,v,f));
+  }
+  _nice(raw) {
+    const p=Math.pow(10,Math.floor(Math.log10(Math.abs(raw)||1)));
+    const f=raw/p;
+    if(f<1.5)return p; if(f<3.5)return 2*p; if(f<7.5)return 5*p; return 10*p;
+  }
+  _fmt(v) {
+    if(Math.abs(v)>999)return v.toFixed(0);
+    if(Number.isInteger(v))return v+'';
+    return parseFloat(v.toFixed(2))+'';
+  }
+  _grid(c,W,H,v) {
+    const s=this._nice((v.x1-v.x0)/10);
+    c.strokeStyle='rgba(92,141,238,0.07)'; c.lineWidth=1;
+    for(let x=Math.ceil(v.x0/s)*s;x<=v.x1;x+=s){const[cx]=this.toC(x,0);c.beginPath();c.moveTo(cx,0);c.lineTo(cx,H);c.stroke();}
+    for(let y=Math.ceil(v.y0/s)*s;y<=v.y1;y+=s){const[,cy]=this.toC(0,y);c.beginPath();c.moveTo(0,cy);c.lineTo(W,cy);c.stroke();}
+  }
+  _axes(c,W,H,v) {
+    const[ox,oy]=this.toC(0,0);
+    c.strokeStyle='rgba(232,200,74,0.35)'; c.lineWidth=1.5;
+    if(oy>=0&&oy<=H){c.beginPath();c.moveTo(0,oy);c.lineTo(W,oy);c.stroke();}
+    if(ox>=0&&ox<=W){c.beginPath();c.moveTo(ox,0);c.lineTo(ox,H);c.stroke();}
+    const s=this._nice((v.x1-v.x0)/10);
+    c.fillStyle='rgba(122,127,148,0.75)'; c.font='10px JetBrains Mono,monospace';
+    c.textAlign='center';
+    for(let x=Math.ceil(v.x0/s)*s;x<=v.x1;x+=s){
+      if(Math.abs(x)<s*0.1)continue;
+      const[cx]=this.toC(x,0);
+      c.fillText(this._fmt(x),cx,Math.min(Math.max(oy+13,12),H-3));
+    }
+    c.textAlign='right';
+    for(let y=Math.ceil(v.y0/s)*s;y<=v.y1;y+=s){
+      if(Math.abs(y)<s*0.1)continue;
+      const[,cy]=this.toC(0,y);
+      c.fillText(this._fmt(y),Math.min(Math.max(ox-4,4),W-4),cy+3);
+    }
+  }
+  _curve(c,W,H,v,f) {
+    const N=W*2,dx=(v.x1-v.x0)/N;
+    c.strokeStyle=f.color||'#5b8dee'; c.lineWidth=f.w||2;
+    c.shadowColor=f.color||'#5b8dee'; c.shadowBlur=f.glow||5;
+    if(f.dash)c.setLineDash(f.dash);else c.setLineDash([]);
+    c.beginPath(); let pen=false,py=null;
+    for(let i=0;i<=N;i++){
+      const x=v.x0+i*dx; let y;
+      try{y=f.fn(x);}catch(e){y=NaN;}
+      if(!isFinite(y)||isNaN(y)){pen=false;py=null;continue;}
+      if(py!==null&&Math.abs(y-py)>(v.y1-v.y0)*0.75){pen=false;}
+      const[cx,cy]=this.toC(x,y);
+      if(!pen){c.moveTo(cx,cy);pen=true;}else{c.lineTo(cx,cy);}
+      py=y;
+    }
+    c.stroke(); c.shadowBlur=0; c.setLineDash([]);
+  }
+  zoom(f){
+    const mx=(this.vp.x0+this.vp.x1)/2,my=(this.vp.y0+this.vp.y1)/2;
+    const rx=(this.vp.x1-this.vp.x0)*f/2,ry=(this.vp.y1-this.vp.y0)*f/2;
+    this.vp={x0:mx-rx,x1:mx+rx,y0:my-ry,y1:my+ry}; this.draw();
+  }
+  reset(){this.vp={...this.dVP};this.draw();}
+  _bind(){
+    const c=this.canvas;
+    c.addEventListener('mousedown',e=>{this.dragging=true;this.lastP=[e.clientX,e.clientY];});
+    window.addEventListener('mouseup',()=>this.dragging=false);
+    c.addEventListener('mousemove',e=>{
+      const r=c.getBoundingClientRect();
+      const cx=(e.clientX-r.left)*(c.width/r.width),cy=(e.clientY-r.top)*(c.height/r.height);
+      const[wx,wy]=this.toW(cx,cy);
+      const el=document.getElementById(this.id+'_coord');
+      if(el)el.textContent=`x = ${wx.toFixed(3)},  y = ${wy.toFixed(3)}`;
+      if(this.dragging&&this.lastP){
+        const dx=e.clientX-this.lastP[0],dy=e.clientY-this.lastP[1];
+        const rx=(this.vp.x1-this.vp.x0)/c.width,ry=(this.vp.y1-this.vp.y0)/c.height;
+        this.vp.x0-=dx*rx;this.vp.x1-=dx*rx;this.vp.y0+=dy*ry;this.vp.y1+=dy*ry;
+        this.lastP=[e.clientX,e.clientY]; this.draw();
+      }
+    });
+    c.addEventListener('wheel',e=>{
+      e.preventDefault();
+      const f=e.deltaY>0?1.12:0.88;
+      const r=c.getBoundingClientRect();
+      const cx=(e.clientX-r.left)*(c.width/r.width),cy=(e.clientY-r.top)*(c.height/r.height);
+      const[wx,wy]=this.toW(cx,cy);
+      this.vp.x0=wx+(this.vp.x0-wx)*f;this.vp.x1=wx+(this.vp.x1-wx)*f;
+      this.vp.y0=wy+(this.vp.y0-wy)*f;this.vp.y1=wy+(this.vp.y1-wy)*f;
+      this.draw();
+    },{passive:false});
+    let lt=null;
+    c.addEventListener('touchstart',e=>{lt=e.touches;},{passive:true});
+    c.addEventListener('touchmove',e=>{
+      e.preventDefault();
+      if(e.touches.length===1&&lt&&lt.length===1){
+        const dx=e.touches[0].clientX-lt[0].clientX,dy=e.touches[0].clientY-lt[0].clientY;
+        const rx=(this.vp.x1-this.vp.x0)/c.width,ry=(this.vp.y1-this.vp.y0)/c.height;
+        this.vp.x0-=dx*rx;this.vp.x1-=dx*rx;this.vp.y0+=dy*ry;this.vp.y1+=dy*ry;
+        this.draw();
+      } else if(e.touches.length===2&&lt&&lt.length===2){
+        const d0=Math.hypot(lt[0].clientX-lt[1].clientX,lt[0].clientY-lt[1].clientY);
+        const d1=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+        const f=d0/d1,r=c.getBoundingClientRect();
+        const mcx=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left;
+        const mcy=(e.touches[0].clientY+e.touches[1].clientY)/2-r.top;
+        const[wx,wy]=this.toW(mcx*(c.width/r.width),mcy*(c.height/r.height));
+        this.vp.x0=wx+(this.vp.x0-wx)*f;this.vp.x1=wx+(this.vp.x1-wx)*f;
+        this.vp.y0=wy+(this.vp.y0-wy)*f;this.vp.y1=wy+(this.vp.y1-wy)*f;
+        this.draw();
+      }
+      lt=e.touches;
+    },{passive:false});
+  }
+}
+
+function mkGraph(id,fns,vp){
+  setTimeout(()=>{ GRAPHS[id]=new Graph(id,fns,vp); },100);
+}
+
+function graphBlock(id,fns,vp,legend){
+  const legHTML=legend.map(l=>`<div class="legend-item"><div class="legend-dash" style="background:${l.c}"></div>${ki(l.tex)}</div>`).join('');
+  // Schedule graph init after DOM settles
+  window._pendingG = window._pendingG||[];
+  window._pendingG.push({id,fns,vp});
+  return `<div class="graph-section">
+    <div class="graph-section-title">▸ Simulación gráfica interactiva</div>
+    <div class="graph-wrapper"><canvas class="gc" id="${id}"></canvas></div>
+    <div class="graph-controls">
+      <button class="graph-btn" onclick="GRAPHS['${id}']&&GRAPHS['${id}'].zoom(0.8)">＋ Zoom</button>
+      <button class="graph-btn" onclick="GRAPHS['${id}']&&GRAPHS['${id}'].zoom(1.25)">－ Zoom</button>
+      <button class="graph-btn" onclick="GRAPHS['${id}']&&GRAPHS['${id}'].reset()">⟳ Reset</button>
+      <span class="graph-coords" id="${id}_coord">Mueve el cursor…</span>
+      <span class="graph-hint">Arrastra · Scroll = zoom</span>
+    </div>
+    <div class="graph-legend">${legHTML}</div>
+  </div>`;
+}
+
+/* ================================================================
+   HTML BUILDERS
+   ================================================================ */
+function formalDomDef(){
+  return `<div class="formal-def">
+    <div class="formal-def-title">Definición Formal — Dominio</div>
+    <div class="formal-def-body">
+      ${kd('\\operatorname{Dom}(f) = \\{\\, x \\in \\mathbb{R} : f(x) \\in \\mathbb{R} \\,\\}')}
+    </div>
+    <div class="formal-def-note">
+      Es decir, el conjunto de todos los valores reales ${ki('x')} para los cuales la expresión ${ki('f(x)')} está bien definida en ${ki('\\mathbb{R}')}.
+    </div>
+  </div>`;
+}
+
+function formalDomRecDef(){
+  return `<div class="formal-def">
+    <div class="formal-def-title">Definición Formal — Dominio y Recorrido</div>
+    <div class="formal-def-body">
+      ${kd('\\operatorname{Dom}(f) = \\{\\, x \\in \\mathbb{R} : f(x) \\in \\mathbb{R} \\,\\}')}
+      ${kd('\\operatorname{Rec}(f) = \\{\\, y \\in \\mathbb{R} : \\exists\\, x \\in \\operatorname{Dom}(f) \\text{ tal que } y = f(x) \\,\\}')}
+    </div>
+    <div class="formal-def-note">
+      El recorrido es el conjunto de todos los valores que ${ki('f')} efectivamente asume sobre su dominio.
+    </div>
+  </div>`;
+}
+
+function step(n,lbl,html){
+  return `<div class="step">
+    <div class="step-num">${n}</div>
+    <div class="step-content">
+      <div class="step-label">${lbl}</div>
+      <div class="step-text">${html}</div>
+    </div>
+  </div>`;
+}
+function theory(t,txt){return `<div class="theory-block"><strong>${t}</strong>${txt}</div>`;}
+function res(lbl,tex){
+  return `<div class="result-box"><span class="result-icon">✓</span><div><div class="result-label">${lbl}</div><div class="result-value">${ki(tex)}</div></div></div>`;
+}
+function resDual(l1,t1,l2,t2){
+  return `<div class="result-box dual">
+    <div class="result-part"><div class="result-label">${l1}</div><div class="result-value">${ki(t1)}</div></div>
+    <div class="result-part"><div class="result-label">${l2}</div><div class="result-value">${ki(t2)}</div></div>
+  </div>`;
+}
+function stbl(headers,rows){
+  const ths=headers.map(h=>`<th>${h}</th>`).join('');
+  const trs=rows.map(r=>{
+    const rc=r[0]==='resultado'?' class="result-row"':'';
+    const tds=r.map((c,i)=>{
+      let cl='';
+      if(c==='+')cl=' class="plus"';
+      else if(c==='−'||c==='-')cl=' class="minus"';
+      else if(c==='0')cl=' class="zero"';
+      else if(c==='∄'||c==='indef.')cl=' class="indef"';
+      const content = (i>0&&c!=='+'&&c!=='−'&&c!=='-'&&c!=='0'&&c!=='∄'&&c!=='indef.') ? ki(c) : c;
+      return `<td${cl}>${content}</td>`;
+    }).join('');
+    return `<tr${rc}>${tds}</tr>`;
+  }).join('');
+  return `<table class="sign-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+}
+
+/* ================================================================
+   EXERCISES — DOMINIO
+   ================================================================ */
+const dominioExercises = [
+  {id:'da', label:'(a)', ftex:'f(x)=x^2+1', solution(){
+    mkGraph('g_da',[{fn:x=>x*x+1,color:'#5b8dee'}],{x0:-5,x1:5,y0:-1,y1:14});
+    return formalDomDef()
+      +theory('TIPO','Función polinómica — no hay raíces cuadradas ni denominadores que restrinjan el dominio.')
+      +step(1,'Aplicar la definición',
+        `Buscamos ${ki('\\operatorname{Dom}(f) = \\{x \\in \\mathbb{R}: x^2+1 \\in \\mathbb{R}\\}')}.
+         Una función polinómica está definida para todo ${ki('x \\in \\mathbb{R}')}; no existen restricciones.`)
+      +step(2,'Conclusión',
+        `Como ${ki('x^2+1 \\in \\mathbb{R}')} para todo ${ki('x \\in \\mathbb{R}')}, no se excluye ningún valor.`)
+      +res('Dominio','\\operatorname{Dom}(f)=\\mathbb{R}=(-\\infty,+\\infty)')
+      +graphBlock('g_da',[],[],
+        [{c:'#5b8dee',tex:'f(x)=x^2+1'}]);
+  }},
+  {id:'db', label:'(b)', ftex:'f(x)=\\dfrac{1}{x-3}', solution(){
+    mkGraph('g_db',[{fn:x=>1/(x-3),color:'#e8c84a'}],{x0:-4,x1:10,y0:-8,y1:8});
+    return formalDomDef()
+      +theory('TIPO','Función racional — la división por cero no está definida en ℝ.')
+      +step(1,'Aplicar la definición',
+        `Buscamos ${ki('\\{x\\in\\mathbb{R}: \\frac{1}{x-3}\\in\\mathbb{R}\\}')}.
+         La fracción ${ki('\\frac{1}{x-3}\\notin\\mathbb{R}')} exactamente cuando el denominador es cero.`)
+      +step(2,'Condición de restricción',
+        `${kd('x - 3 = 0 \\implies x = 3')}
+         El valor ${ki('x=3')} hace que ${ki('f')} sea indefinida y debe excluirse.`)
+      +res('Dominio','\\operatorname{Dom}(f)=\\mathbb{R}\\setminus\\{3\\}=(-\\infty,3)\\cup(3,+\\infty)')
+      +graphBlock('g_db',[],[],
+        [{c:'#e8c84a',tex:'f(x)=\\tfrac{1}{x-3}'}]);
+  }},
+  {id:'dc', label:'(c)', ftex:'f(x)=\\dfrac{x+2}{x^2-1}', solution(){
+    mkGraph('g_dc',[{fn:x=>(x+2)/(x*x-1),color:'#4ecb8d'}],{x0:-5,x1:5,y0:-8,y1:8});
+    return formalDomDef()
+      +theory('TIPO','Función racional — se excluyen las raíces del denominador.')
+      +step(1,'Aplicar la definición',
+        `Buscamos ${ki('\\{x\\in\\mathbb{R}: \\frac{x+2}{x^2-1}\\in\\mathbb{R}\\}')}. La fracción es real si y solo si:
+         ${ki('x^2 - 1') + ' <span class="math-neq">≠</span> ' + ki('0')}`)
+      +step(2,'Factorizar el denominador',
+        `${kd('x^2-1=(x-1)(x+1)=0 \\implies x=1 \\text{ o } x=-1')}`)
+      +step(3,'Verificar si existe simplificación',
+        `Numerador: ${ki('x+2')}. Se comprueba: ${ki('f(1)=3/0')} y ${ki('f(-1)=1/0')}, ambos indefinidos.
+         No hay factores comunes, ambos valores se excluyen definitivamente.`)
+      +res('Dominio','\\operatorname{Dom}(f)=\\mathbb{R}\\setminus\\{-1,1\\}=(-\\infty,-1)\\cup(-1,1)\\cup(1,+\\infty)')
+      +graphBlock('g_dc',[],[],
+        [{c:'#4ecb8d',tex:'f(x)=\\tfrac{x+2}{x^2-1}'}]);
+  }},
+  {id:'dd', label:'(d)', ftex:'f(x)=\\sqrt{x-5}', solution(){
+    mkGraph('g_dd',[{fn:x=>x>=5?Math.sqrt(x-5):NaN,color:'#e05c7a'}],{x0:2,x1:20,y0:-1,y1:5});
+    return formalDomDef()
+      +theory('TIPO','Función con raíz cuadrada — el radicando debe ser no negativo para que la raíz sea real.')
+      +step(1,'Aplicar la definición',
+        `Buscamos ${ki('\\{x\\in\\mathbb{R}: \\sqrt{x-5}\\in\\mathbb{R}\\}')}.
+         Se sabe que ${ki('\\sqrt{u}\\in\\mathbb{R}')} si y solo si ${ki('u\\geq 0')}.`)
+      +step(2,'Resolver la inecuación',
+        `${kd('x-5 \\geq 0 \\implies x \\geq 5')}`)
+      +res('Dominio','\\operatorname{Dom}(f)=[5,+\\infty)')
+      +graphBlock('g_dd',[],[],
+        [{c:'#e05c7a',tex:'f(x)=\\sqrt{x-5}'}]);
+  }},
+  {id:'de', label:'(e)', ftex:'f(x)=\\dfrac{\\sqrt{x}}{x^2-2x-8}', solution(){
+    mkGraph('g_de',[{fn:x=>{if(x<0)return NaN;const d=x*x-2*x-8;if(d===0)return NaN;return Math.sqrt(x)/d;},color:'#c084fc'}],{x0:-1,x1:10,y0:-2,y1:2});
+    return formalDomDef()
+      +theory('TIPO','Raíz cuadrada en numerador + denominador racional: dos condiciones simultáneas.')
+      +step(1,'Aplicar la definición',
+        `Buscamos ${ki('\\{x\\in\\mathbb{R}: \\frac{\\sqrt{x}}{x^2-2x-8}\\in\\mathbb{R}\\}')}.
+         La expresión es real si y solo si se cumplen simultáneamente:<br>
+         <span class="hl-b">(i)</span> ${ki('x \\geq 0')} &nbsp;&nbsp;&nbsp; <span class="hl-b">(ii)</span> ${ki('x^2-2x-8') + ' <span class="math-neq">≠</span> ' + ki('0')}`)
+      +step(2,'Condición (i)',
+        `${kd('x \\geq 0')}`)
+      +step(3,'Condición (ii) — factorizar denominador',
+        `${kd('x^2-2x-8=(x-4)(x+2)=0 \\implies x=4 \\text{ o } x=-2')}
+         Como la condición (i) ya exige ${ki('x\\geq 0')}, el valor ${ki('x=-2')} queda automáticamente excluido. Solo debemos retirar ${ki('x=4')}.`)
+      +step(4,'Intersección de condiciones',
+        `${ki('x \\geq 0') + ' &nbsp; y &nbsp; ' + ki('x') + ' <span class="math-neq">≠</span> ' + ki('4')}`)
+      +res('Dominio','\\operatorname{Dom}(f)=[0,4)\\cup(4,+\\infty)')
+      +graphBlock('g_de',[],[],
+        [{c:'#c084fc',tex:'f(x)=\\tfrac{\\sqrt{x}}{x^2-2x-8}'}]);
+  }},
+  {id:'df', label:'(f)', ftex:'f(x)=\\sqrt{2x^2+x-1}', solution(){
+    mkGraph('g_df',[{fn:x=>{const v=2*x*x+x-1;return v>=0?Math.sqrt(v):NaN;},color:'#fb923c'}],{x0:-3,x1:4,y0:-1,y1:5});
+    return formalDomDef()
+      +theory('TIPO','Raíz cuadrada de trinomio cuadrático — requiere resolver una inecuación de segundo grado.')
+      +step(1,'Aplicar la definición',
+        `Buscamos ${ki('\\{x\\in\\mathbb{R}: \\sqrt{2x^2+x-1}\\in\\mathbb{R}\\}')}.
+         La condición es: ${kd('2x^2+x-1\\geq 0')}`)
+      +step(2,'Raíces con fórmula cuadrática (resolvente)',
+        `Para ${ki('2x^2+x-1=0')} con ${ki('a=2,\\,b=1,\\,c=-1')}:
+         ${kd('x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}=\\frac{-1\\pm\\sqrt{1+8}}{4}=\\frac{-1\\pm 3}{4}')}
+         ${kd('x_1=\\frac{-1+3}{4}=\\frac{1}{2}, \\qquad x_2=\\frac{-1-3}{4}=-1')}`)
+      +step(3,'Factorización',
+        `${kd('2x^2+x-1=2\\!\\left(x-\\tfrac{1}{2}\\right)(x+1)=(2x-1)(x+1)')}`)
+      +step(4,'Tabla de signos de '+ki('(2x-1)(x+1)\\geq 0'),
+        ftbl(
+          [{tex:ki('x<-1')},{tex:ki('x=-1'),isCrit:true},{tex:ki('-1<x<\\tfrac{1}{2}')},{tex:ki('x=\\tfrac{1}{2}'),isCrit:true},{tex:ki('x>\\tfrac{1}{2}')}],
+          [{label:ki('(x+1)'),        signs:['-','0','+','+','+']},
+           {label:ki('(2x-1)'),       signs:['-','-','-','0','+']},
+           {label:ki('E(x)=(2x-1)(x+1)'), signs:['+','0','-','0','+'], isResult:true},
+           {label:'V / F',            signs:['V','V','F','V','V'], isFV:true}]
+        ))
+      +step(5,'Solución de la inecuación',
+        `Columnas V: ${ki('x\\leq -1')} o ${ki('x\\geq \\tfrac{1}{2}')}.`)
+      +res('Dominio','\\operatorname{Dom}(f)=(-\\infty,-1]\\cup\\left[\\tfrac{1}{2},+\\infty\\right)')
+      +graphBlock('g_df',[],[],
+        [{c:'#fb923c',tex:'f(x)=\\sqrt{2x^2+x-1}'}]);
+  }},
+  {id:'dg', label:'(g)', ftex:'f(x)=\\dfrac{\\sqrt{x}}{\\sqrt{1-x^2}}', solution(){
+    mkGraph('g_dg',[{fn:x=>{if(x<0||x>=1)return NaN;const d=1-x*x;return d>0?Math.sqrt(x)/Math.sqrt(d):NaN;},color:'#34d399'}],{x0:-0.5,x1:1.5,y0:-0.5,y1:6});
+    return formalDomDef()
+      +theory('TIPO','Cociente de raíces cuadradas — la del denominador debe ser estrictamente positiva.')
+      +step(1,'Aplicar la definición',
+        `Buscamos ${ki('\\{x\\in\\mathbb{R}: \\frac{\\sqrt{x}}{\\sqrt{1-x^2}}\\in\\mathbb{R}\\}')}.
+         Condiciones: <span class="hl-b">(i)</span> ${ki('x \\geq 0')} &nbsp;&nbsp; <span class="hl-b">(ii)</span> radicando del denominador estrictamente positivo:
+         ${ki('1-x^2') + ' <span class="math-neq">≠</span> ' + ki('0') + ' &nbsp;y&nbsp; ' + kd('1-x^2 \\geq 0 \\implies 1-x^2 > 0')}`)
+      +step(2,'Condición (i)',`${kd('x\\geq 0')}`)
+      +step(3,'Condición (ii)',
+        `El radicando del denominador debe ser <em>estrictamente positivo</em>:
+         ${kd('1-x^2>0 \\implies x^2<1 \\implies |x|<1 \\implies -1<x<1')}`)
+      +step(4,'Intersección',
+        `Condición (i): ${ki('[0,+\\infty)')} &nbsp;&nbsp; Condición (ii): ${ki('(-1,1)')}
+         ${kd('[0,+\\infty)\\cap(-1,1)=[0,1)')}`)
+      +res('Dominio','\\operatorname{Dom}(f)=[0,1)')
+      +graphBlock('g_dg',[],[],
+        [{c:'#34d399',tex:'f(x)=\\tfrac{\\sqrt{x}}{\\sqrt{1-x^2}}'}]);
+  }},
+  {id:'dh', label:'(h)', ftex:'f(x)=\\dfrac{\\sqrt{4-x}}{\\sqrt{x^2-x-2}}', solution(){
+    mkGraph('g_dh',[{fn:x=>{const n=4-x,d=x*x-x-2;if(n<0||d<=0)return NaN;return Math.sqrt(n)/Math.sqrt(d);},color:'#f472b6'}],{x0:-4,x1:6,y0:-0.5,y1:4});
+    return formalDomDef()
+      +theory('TIPO','Cociente de raíces — numerador con radicando ≥ 0 y denominador con radicando > 0.')
+      +step(1,'Aplicar la definición',
+        `Buscamos ${ki('\\{x\\in\\mathbb{R}: \\frac{\\sqrt{4-x}}{\\sqrt{x^2-x-2}}\\in\\mathbb{R}\\}')}.
+         Condiciones: <span class="hl-b">(i)</span> ${ki('4-x\\geq 0')} y <span class="hl-b">(ii)</span> ${ki('x^2-x-2>0')}.`)
+      +step(2,'Condición (i)',`${kd('4-x\\geq 0 \\implies x\\leq 4')}`)
+      +step(3,'Condición (ii) — raíces de '+ki('x^2-x-2'),
+        `${kd('x^2-x-2=(x-2)(x+1)=0 \\implies x=2 \\text{ o } x=-1')}`)
+      +step(4,'Tabla de signos de '+ki('(x-2)(x+1)>0'),
+        ftbl(
+          [{tex:ki('x<-1')},{tex:ki('x=-1'),isCrit:true},{tex:ki('-1<x<2')},{tex:ki('x=2'),isCrit:true},{tex:ki('x>2')}],
+          [{label:ki('(x+1)'),            signs:['-','0','+','+','+']},
+           {label:ki('(x-2)'),            signs:['-','-','-','0','+']},
+           {label:ki('E(x)=(x+1)(x-2)'),  signs:['+','0','-','0','+'], isResult:true},
+           {label:'V / F',                signs:['V','F','F','F','V'], isFV:true}]
+        ))
+      +step(5,'Solución condición (ii)',
+        `Producto ${ki('>0')} cuando <span class="hl-b">${ki('x<-1')}</span> o <span class="hl-b">${ki('x>2')}</span>.`)
+      +step(6,'Intersección final',
+        `${ki('(i): x\\leq 4')} &emsp; ${ki('(ii): x<-1 \\text{ o } x>2')}
+         ${kd('\\Rightarrow \\quad x<-1 \\quad\\text{o}\\quad 2<x\\leq 4')}`)
+      +res('Dominio','\\operatorname{Dom}(f)=(-\\infty,-1)\\cup(2,4]')
+      +graphBlock('g_dh',[],[],
+        [{c:'#f472b6',tex:'f(x)=\\tfrac{\\sqrt{4-x}}{\\sqrt{x^2-x-2}}'}]);
+  }},
+];
+
+/* ================================================================
+   EXERCISES — DOMINIO Y RECORRIDO
+   ================================================================ */
+const domrecExercises = [
+  {id:'ra', label:'(a)', ftex:'f(x)=x^2-2x+3', solution(){
+    mkGraph('g_ra',[
+      {fn:x=>x*x-2*x+3,color:'#5b8dee'},
+      {fn:()=>2,color:'rgba(232,200,74,0.4)',w:1,dash:[5,4]}
+    ],{x0:-3,x1:5,y0:-1,y1:12});
+    return formalDomRecDef()
+      +theory('MÉTODO','Completar el cuadrado para identificar el vértice de la parábola y determinar el mínimo de la función.')
+      +step(1,'Dominio',
+        `${ki('f')} es polinómica, por lo tanto ${kd('\\operatorname{Dom}(f)=\\mathbb{R}')}`)
+      +step(2,'Completar el cuadrado',
+        `${kd('f(x)=x^2-2x+3=(x^2-2x+1)-1+3=(x-1)^2+2')}`)
+      +step(3,'Análisis del recorrido',
+        `Dado que ${ki('(x-1)^2\\geq 0')} para todo ${ki('x\\in\\mathbb{R}')}:
+         ${kd('f(x)=(x-1)^2+2 \\geq 2')}
+         Valor mínimo: ${ki('f(1)=2')} (vértice de la parábola). Cuando ${ki('x\\to\\pm\\infty')}, ${ki('f(x)\\to+\\infty')}.`)
+      +step(4,'Verificación formal — aplicar definición de '+ki('\\operatorname{Rec}'),
+        `Sea ${ki('y=(x-1)^2+2')}. Despejamos ${ki('x')}:
+         ${kd('(x-1)^2=y-2 \\implies x=1\\pm\\sqrt{y-2}')}
+         Existe ${ki('x\\in\\operatorname{Dom}(f)')} tal que ${ki('f(x)=y')} si y solo si ${ki('y-2\\geq 0')}, es decir <span class="hl-g">${ki('y\\geq 2')}</span>.`)
+      +resDual('Dominio','\\operatorname{Dom}(f)=\\mathbb{R}','Recorrido','\\operatorname{Rec}(f)=[2,+\\infty)')
+      +graphBlock('g_ra',[],[],
+        [{c:'#5b8dee',tex:'f(x)=x^2-2x+3'},{c:'rgba(232,200,74,0.6)',tex:'y=2\\text{ (mín)}'}]);
+  }},
+  {id:'rb', label:'(b)', ftex:'f(x)=\\dfrac{3x-4}{x-3}', solution(){
+    mkGraph('g_rb',[
+      {fn:x=>(3*x-4)/(x-3),color:'#e8c84a'},
+      {fn:()=>3,color:'rgba(224,92,122,0.4)',w:1,dash:[5,4]}
+    ],{x0:-4,x1:10,y0:-6,y1:12});
+    return formalDomRecDef()
+      +theory('MÉTODO','Reescribir la función en forma canónica para identificar la asíntota horizontal.')
+      +step(1,'Dominio',
+        `${ki('x-3') + ' <span class="math-neq">≠</span> ' + ki('0 \\implies x') + ' <span class="math-neq">≠</span> ' + ki('3 \\implies \\operatorname{Dom}(f)=\\mathbb{R}\\setminus\\{3\\}')}`)
+      +step(2,'Reescribir en forma canónica',
+        `${kd('\\frac{3x-4}{x-3}=\\frac{3(x-3)+5}{x-3}=3+\\frac{5}{x-3}')}`)
+      +step(3,'Análisis del recorrido',
+        `El término ${ki('\\tfrac{5}{x-3}')} toma todo valor real <em>excepto</em> ${ki('0')} para ${ki('x\\in\\operatorname{Dom}(f)')}.
+         Por tanto ${ki('f(x)=3+\\tfrac{5}{x-3}')} asume todo valor real excepto <span class="hl-c">${ki('y=3')}</span> (asíntota horizontal).`)
+      +step(4,'Verificación formal — aplicar definición de '+ki('\\operatorname{Rec}'),
+        `Sea ${ki('y=\\tfrac{3x-4}{x-3}')}. Despejamos ${ki('x')}:
+         ${kd('y(x-3)=3x-4 \\implies x(y-3)=3y-4 \\implies x=\\frac{3y-4}{y-3}')}
+         Existe ${ki('x\\in\\operatorname{Dom}(f)')} si y solo si <span class="hl-g">${ki('y') + '<span class="math-neq">≠</span>' + ki('3')}</span>.`)
+      +resDual('Dominio','\\operatorname{Dom}(f)=\\mathbb{R}\\setminus\\{3\\}','Recorrido','\\operatorname{Rec}(f)=\\mathbb{R}\\setminus\\{3\\}')
+      +graphBlock('g_rb',[],[],
+        [{c:'#e8c84a',tex:'f(x)=\\tfrac{3x-4}{x-3}'},{c:'rgba(224,92,122,0.6)',tex:'y=3\\text{ (asíntota horiz.)}'}]);
+  }},
+  {id:'rc', label:'(c)', ftex:'f(x)=\\sqrt{\\dfrac{2-x}{2x-1}}', solution(){
+    mkGraph('g_rc',[
+      {fn:x=>{if(x<=0.5||x>2)return NaN;const v=(2-x)/(2*x-1);return v>=0?Math.sqrt(v):NaN;},color:'#4ecb8d'}
+    ],{x0:0,x1:3,y0:-0.5,y1:5});
+    return formalDomRecDef()
+      +theory('MÉTODO','Raíz cuadrada de cociente — inecuación de cociente y luego despeje para el recorrido.')
+      +step(1,'Aplicar la definición de Dom',
+        `Buscamos ${ki('\\{x\\in\\mathbb{R}: \\sqrt{\\frac{2-x}{2x-1}}\\in\\mathbb{R}\\}')}.
+         Condición: ${kd('\\frac{2-x}{2x-1}\\geq 0')}`)
+      +step(2,'Valores críticos',
+        `Numerador ${ki('= 0')}: ${ki('x=2')}. &emsp; Denominador ${ki('= 0')}: ${ki('x=\\tfrac{1}{2}')}.`)
+      +step(3,'Tabla de signos',
+        ftbl(
+          [{tex:ki('x<\\tfrac{1}{2}')},{tex:ki('x=\\tfrac{1}{2}'),isCrit:true},{tex:ki('\\tfrac{1}{2}<x<2')},{tex:ki('x=2'),isCrit:true},{tex:ki('x>2')}],
+          [{label:ki('(2-x)'),          signs:['+','+','+','0','-']},
+           {label:ki('(2x-1)'),         signs:['-','0','+','+','+']},
+           {label:ki('E(x)=\\frac{2-x}{2x-1}'), signs:['-','∄','+','0','-'], isResult:true},
+           {label:'V / F',              signs:['F','—','V','V','F'], isFV:true}]
+        ))
+      +step(4,'Dominio',
+        `El cociente es ${ki('\\geq 0')} en ${ki('(\\tfrac{1}{2},2]')}.
+         ${kd('\\operatorname{Dom}(f)=\\left(\\tfrac{1}{2},\\,2\\right]')}`)
+      +step(5,'Recorrido — aplicar definición de '+ki('\\operatorname{Rec}'),
+        `Sea ${ki('y=\\sqrt{\\tfrac{2-x}{2x-1}}')}. Como ${ki('y\\geq 0')} (raíz cuadrada), elevamos al cuadrado:
+         ${kd('y^2=\\frac{2-x}{2x-1} \\implies y^2(2x-1)=2-x \\implies x(2y^2+1)=y^2+2 \\implies x=\\frac{y^2+2}{2y^2+1}')}
+         Esta ${ki('x')} existe para todo ${ki('y\\geq 0')} y pertenece a ${ki('\\operatorname{Dom}(f)')}. Por tanto <span class="hl-g">${ki('y\\geq 0')}</span>.`)
+      +resDual('Dominio','\\operatorname{Dom}(f)=\\left(\\tfrac{1}{2},\\,2\\right]','Recorrido','\\operatorname{Rec}(f)=[0,+\\infty)')
+      +graphBlock('g_rc',[],[],
+        [{c:'#4ecb8d',tex:'f(x)=\\sqrt{\\frac{2-x}{2x-1}}'}]);
+  }},
+  {id:'rd', label:'(d)', ftex:'f(x)=\\sqrt{x-5}+4', solution(){
+    mkGraph('g_rd',[
+      {fn:x=>x>=5?Math.sqrt(x-5)+4:NaN,color:'#fb923c'},
+      {fn:()=>4,color:'rgba(232,200,74,0.4)',w:1,dash:[5,4]}
+    ],{x0:2,x1:22,y0:2,y1:10});
+    return formalDomRecDef()
+      +theory('MÉTODO','Función raíz cuadrada con traslación horizontal y vertical.')
+      +step(1,'Dominio',
+        `${kd('x-5\\geq 0 \\implies x\\geq 5 \\implies \\operatorname{Dom}(f)=[5,+\\infty)')}`)
+      +step(2,'Análisis del recorrido',
+        `Como ${ki('\\sqrt{x-5}\\geq 0')} para todo ${ki('x\\in\\operatorname{Dom}(f)')}:
+         ${kd('f(x)=\\sqrt{x-5}+4\\geq 4')}`)
+      +step(3,'Valor mínimo y comportamiento',
+        `${ki('f(5)=0+4=4')} (mínimo). Cuando ${ki('x\\to+\\infty')}, ${ki('f(x)\\to+\\infty')}.
+         ${ki('f')} es continua y estrictamente creciente sobre su dominio.`)
+      +step(4,'Verificación formal — aplicar definición de '+ki('\\operatorname{Rec}'),
+        `Sea ${ki('y=\\sqrt{x-5}+4')}. Despejamos ${ki('x')}:
+         ${kd('y-4=\\sqrt{x-5} \\implies (y-4)^2=x-5 \\implies x=(y-4)^2+5')}
+         Esta ${ki('x\\geq 5')} si y solo si ${ki('(y-4)^2\\geq 0')}, lo que es cierto para todo ${ki('y-4\\geq 0')}, es decir <span class="hl-g">${ki('y\\geq 4')}</span>.`)
+      +resDual('Dominio','\\operatorname{Dom}(f)=[5,+\\infty)','Recorrido','\\operatorname{Rec}(f)=[4,+\\infty)')
+      +graphBlock('g_rd',[],[],
+        [{c:'#fb923c',tex:'f(x)=\\sqrt{x-5}+4'},{c:'rgba(232,200,74,0.6)',tex:'y=4\\text{ (mín)}'}]);
+  }},
+  {id:'re', label:'(e)', ftex:'f\\text{ por tramos}', solution(){
+    mkGraph('g_re',[
+      {fn:x=>x<0?2*x-4:NaN,color:'#5b8dee'},
+      {fn:x=>(x>=0&&x<=2)?x*x-1:NaN,color:'#e8c84a'},
+      {fn:x=>x>3?Math.sqrt(x-3)+3:NaN,color:'#4ecb8d'}
+    ],{x0:-5,x1:8,y0:-6,y1:7});
+    const pw=`<div class="piecewise">
+      <div class="piecewise-row">
+        <span class="pw-expr">${ki('f(x)=2x-4')}</span>
+        <span class="pw-cond">${ki('\\text{si }x<0')}</span>
+      </div>
+      <div class="piecewise-row">
+        <span class="pw-expr">${ki('f(x)=x^2-1')}</span>
+        <span class="pw-cond">${ki('\\text{si }0\\leq x\\leq 2')}</span>
+      </div>
+      <div class="piecewise-row">
+        <span class="pw-expr">${ki('f(x)=\\sqrt{x-3}+3')}</span>
+        <span class="pw-cond">${ki('\\text{si }x>3')}</span>
+      </div>
+    </div>`;
+    return formalDomRecDef()
+      +theory('FUNCIÓN A TRAMOS','Se analiza cada rama en su intervalo de definición y luego se hace la unión.')
+      +pw
+      +step(1,'Dominio — unión de los intervalos de definición',
+        `La función está definida en ${ki('(-\\infty,0)')}, ${ki('[0,2]')} y ${ki('(3,+\\infty)')}.
+         El intervalo <span class="hl-c">${ki('(2,3]')}</span> no pertenece al dominio.
+         ${kd('\\operatorname{Dom}(f)=(-\\infty,2]\\cup(3,+\\infty)')}`)
+      +step(2,'Recorrido — Rama 1: '+ki('2x-4,\\; x<0'),
+        `Función lineal creciente. Cuando ${ki('x\\to-\\infty')}, ${ki('f\\to-\\infty')}.
+         Cuando ${ki('x\\to 0^-')}: ${ki('f\\to -4')} (límite, <em>no alcanzado</em>).
+         Recorrido: <span class="hl-b">${ki('(-\\infty,-4)')}</span>`)
+      +step(3,'Recorrido — Rama 2: '+ki('x^2-1,\\; 0\\leq x\\leq 2'),
+        `${ki('f(0)=-1')} (mínimo), ${ki('f(2)=3')} (máximo). Función continua en intervalo cerrado.
+         Recorrido: <span class="hl-b">${ki('[-1,3]')}</span>`)
+      +step(4,'Recorrido — Rama 3: '+ki('\\sqrt{x-3}+3,\\; x>3'),
+        `Cuando ${ki('x\\to 3^+')}: ${ki('f\\to 3')} (no alcanzado). Cuando ${ki('x\\to+\\infty')}: ${ki('f\\to+\\infty')}.
+         Recorrido: <span class="hl-b">${ki('(3,+\\infty)')}</span>`)
+      +step(5,'Unión — aplicar definición de '+ki('\\operatorname{Rec}'),
+        `${kd('\\operatorname{Rec}(f)=(-\\infty,-4)\\cup[-1,3]\\cup(3,+\\infty)=(-\\infty,-4)\\cup[-1,+\\infty)')}`)
+      +resDual(
+        'Dominio','\\operatorname{Dom}(f)=(-\\infty,2]\\cup(3,+\\infty)',
+        'Recorrido','\\operatorname{Rec}(f)=(-\\infty,-4)\\cup[-1,+\\infty)')
+      +graphBlock('g_re',[],[],
+        [{c:'#5b8dee',tex:'2x-4\\;(x<0)'},{c:'#e8c84a',tex:'x^2-1\\;(0\\leq x\\leq 2)'},{c:'#4ecb8d',tex:'\\sqrt{x-3}+3\\;(x>3)'}]);
+  }},
+];
+
+/* ================================================================
+   GRID & TOGGLE LOGIC
+   ================================================================ */
+function renderGrid(exercises, gridId, solId){
+  const grid=document.getElementById(gridId);
+  grid.innerHTML=exercises.map(ex=>`
+    <button class="exercise-btn" id="btn-${ex.id}">
+      <span class="ex-label">${ex.label}</span>
+      <span class="ex-formula">${ki(ex.ftex)}</span>
+      <span class="ex-arrow">→</span>
+    </button>`).join('');
+  exercises.forEach(ex=>{
+    document.getElementById('btn-'+ex.id).onclick=()=>toggle(ex.id,solId,exercises);
+  });
+}
+
+const openState={};
+function toggle(id,solId,exercises){
+  const solDiv=document.getElementById(solId);
+  const ex=exercises.find(e=>e.id===id);
+  if(!ex)return;
+  if(openState[solId]===id){
+    solDiv.innerHTML=''; openState[solId]=null;
+    document.getElementById('btn-'+id)?.classList.remove('active-ex');
+    return;
+  }
+  if(openState[solId]) document.getElementById('btn-'+openState[solId])?.classList.remove('active-ex');
+  openState[solId]=id;
+  document.getElementById('btn-'+id)?.classList.add('active-ex');
+  const body=ex.solution();
+  solDiv.innerHTML=`<div class="solution-panel">
+    <div class="sol-header">
+      <span class="sol-title">Solución — ${ex.label}
+        <span class="sol-subtitle">${ki(ex.ftex)}</span>
+      </span>
+      <button class="close-btn" onclick="closeS('${id}','${solId}')">✕</button>
+    </div>
+    <div class="sol-body">${body}</div>
+  </div>`;
+  setTimeout(()=>solDiv.scrollIntoView({behavior:'smooth',block:'nearest'}),60);
+}
+function closeS(id,solId){
+  document.getElementById(solId).innerHTML='';
+  openState[solId]=null;
+  document.getElementById('btn-'+id)?.classList.remove('active-ex');
+}
+function showTab(name,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+
+
+/* ================================================================
+   INECUACIONES — TABLA FRANCESA
+   Orientación clásica:
+     • Primera fila (thead): intervalos y valores críticos
+     • Primera columna: factores / E(x)
+     • Última fila: V / F (verdadero / falso para la inecuación)
+   ================================================================ */
+
+function formalInecDef(sym) {
+  return `<div class="formal-def">
+    <div class="formal-def-title">Método — Tabla Francesa de Signos</div>
+    <div class="formal-def-body" style="font-size:13px;line-height:2.1;">
+      ${ki('\\mathbf{1.}')} Llevar la inecuación a la forma &nbsp;${ki('E(x)\\,' + sym + '\\,0')}<br>
+      ${ki('\\mathbf{2.}')} Factorizar ${ki('E(x)')} completamente<br>
+      ${ki('\\mathbf{3.}')} Determinar los valores críticos (raíces y puntos de discontinuidad)<br>
+      ${ki('\\mathbf{4.}')} Construir la tabla: columnas = intervalos, filas = factores<br>
+      ${ki('\\mathbf{5.}')} Completar la fila de ${ki('E(x)')} y la fila V/F<br>
+      ${ki('\\mathbf{6.}')} Leer el conjunto solución desde las columnas marcadas con V
+    </div>
+  </div>`;
+}
+
+/*  ftbl(cols, rows, sym)
+    cols : array of {tex, isCrit}  — encabezados de columna (intervalos)
+    rows : array of {label, signs:[], isResult, isFV}
+           signs[i] corresponde a la columna i
+    sym  : símbolo de la inecuación (para decidir V/F automáticamente si isFV)
+*/
+function ftbl(cols, rows) {
+  const sign = (s, forceClass) => {
+    if (s==='+') return `<span class="ft-plus">+</span>`;
+    if (s==='-'||s==='−') return `<span class="ft-minus">−</span>`;
+    if (s==='0') return `<span class="ft-zero">0</span>`;
+    if (s==='∄') return `<span class="ft-indef">∄</span>`;
+    if (s==='V') return `<span class="ft-v">V</span>`;
+    if (s==='F') return `<span class="ft-f">F</span>`;
+    return s;
+  };
+
+  // Build header: first cell = "Factor / E(x)", then interval cols
+  const thCells = cols.map(c =>
+    `<th${c.isCrit ? ' class="crit-th"' : ''}>${c.tex}</th>`
+  ).join('');
+  const thead = `<thead><tr><th>Factor / ${ki('E(x)')}</th>${thCells}</tr></thead>`;
+
+  // Build body rows
+  const trs = rows.map(row => {
+    const rc = row.isResult ? ' class="result-row"' : row.isFV ? ' class="fv-row"' : '';
+    const cells = row.signs.map(s => `<td>${sign(s)}</td>`).join('');
+    return `<tr${rc}><td>${row.label}</td>${cells}</tr>`;
+  }).join('');
+
+  return `<div class="french-table-wrap">
+    <table class="french-table"><${thead}<tbody>${trs}</tbody></table>
+  </div>`;
+}
+
+function altMethod(title, html) {
+  return `<div class="alt-method">
+    <div class="alt-method-title">Método alternativo — ${title}</div>
+    ${html}
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   EJERCICIOS
+   ══════════════════════════════════════════════════════════════ */
+const inecExercises = [
+
+/* (a) 4 − 3x ≤ −(1+8x) */
+{id:'ia',label:'(a)',ftex:'4-3x\\leq-(1+8x)',solution(){
+  return formalInecDef('\\leq')
+  +step(1,'Llevar a la forma ' + ki('E(x)\\leq 0'),
+    kd('4-3x \\leq -(1+8x) \\implies 4-3x+1+8x \\leq 0 \\implies 5x+5 \\leq 0'))
+  +step(2,'Factorizar',
+    kd('5(x+1) \\leq 0') + `Valor crítico: ${ki('x_1=-1')}.`)
+  +step(3,'Tabla francesa',
+    ftbl(
+      [{tex:ki('x<-1')},{tex:ki('x=-1'),isCrit:true},{tex:ki('x>-1')}],
+      [{label:ki('5'),         signs:['+','+','+']},
+       {label:ki('(x+1)'),     signs:['-','0','+']},
+       {label:ki('E(x)=5(x+1)'),signs:['-','0','+'], isResult:true},
+       {label:'V / F',          signs:['V','V','F'],  isFV:true}]
+    ))
+  +step(4,'Conjunto solución',
+    `Las columnas V corresponden a ${ki('x\\leq -1')}.`)
+  +res('Solución','(-\\infty,\\,-1]');
+}},
+
+/* (b) 3x²−3x < 2x²+4 */
+{id:'ib',label:'(b)',ftex:'3x^2-3x<2x^2+4',solution(){
+  return formalInecDef('<')
+  +step(1,'Llevar a la forma ' + ki('E(x)<0'),
+    kd('x^2-3x-4<0'))
+  +step(2,'Factorizar — resolvente cuadrática',
+    kd('x=\\frac{3\\pm\\sqrt{9+16}}{2}=\\frac{3\\pm5}{2} \\implies x_1=-1,\\;x_2=4')
+    +kd('E(x)=(x+1)(x-4)'))
+  +step(3,'Tabla francesa',
+    ftbl(
+      [{tex:ki('x<-1')},{tex:ki('x=-1'),isCrit:true},{tex:ki('-1<x<4')},{tex:ki('x=4'),isCrit:true},{tex:ki('x>4')}],
+      [{label:ki('(x+1)'),   signs:['-','0','+','+','+']},
+       {label:ki('(x-4)'),   signs:['-','-','-','0','+']},
+       {label:ki('E(x)'),    signs:['+','0','-','0','+'], isResult:true},
+       {label:'V / F',        signs:['F','F','V','F','F'], isFV:true}]
+    ))
+  +step(4,'Conjunto solución',
+    `Las columnas V (estricto, excluir raíces): ${ki('-1<x<4')}.`)
+  +res('Solución','(-1,\\,4)')
+  +altMethod('Completación de cuadrado + valor absoluto',
+    step(1,'Completar cuadrado',
+      kd('x^2-3x-4=\\left(x-\\tfrac{3}{2}\\right)^2-\\tfrac{25}{4}'))
+    +step(2,'Propiedad de valor absoluto',
+      kd('\\left(x-\\tfrac{3}{2}\\right)^2<\\tfrac{25}{4} \\iff \\left|x-\\tfrac{3}{2}\\right|<\\tfrac{5}{2} \\implies -1<x<4'))
+    +res('Solución (alt.)','(-1,\\,4)'));
+}},
+
+/* (c) (x−5)(x−2)(x+1) > 0 */
+{id:'ic',label:'(c)',ftex:'(x-5)(x-2)(x+1)>0',solution(){
+  return formalInecDef('>')
+  +step(1,'Expresión ya factorizada',
+    kd('E(x)=(x+1)(x-2)(x-5)>0')
+    +`Valores críticos: ${ki('x_1=-1,\\;x_2=2,\\;x_3=5')}.`)
+  +step(2,'Tabla francesa',
+    ftbl(
+      [{tex:ki('x<-1')},{tex:ki('x=-1'),isCrit:true},{tex:ki('-1<x<2')},{tex:ki('x=2'),isCrit:true},{tex:ki('2<x<5')},{tex:ki('x=5'),isCrit:true},{tex:ki('x>5')}],
+      [{label:ki('(x+1)'), signs:['-','0','+','+','+','+','+']},
+       {label:ki('(x-2)'), signs:['-','-','-','0','+','+','+']},
+       {label:ki('(x-5)'), signs:['-','-','-','-','-','0','+']},
+       {label:ki('E(x)'),  signs:['-','0','+','0','-','0','+'], isResult:true},
+       {label:'V / F',      signs:['F','F','V','F','F','F','V'], isFV:true}]
+    ))
+  +step(3,'Conjunto solución',`Columnas V (estricto).`)
+  +res('Solución','(-1,\\,2)\\cup(5,\\,+\\infty)');
+}},
+
+/* (d) 4x/(2x+3) > 2 */
+{id:'id',label:'(d)',ftex:'\\dfrac{4x}{2x+3}>2',solution(){
+  return formalInecDef('>')
+  +step(1,'Llevar a la forma ' + ki('E(x)>0'),
+    kd('\\frac{4x}{2x+3}-2>0 \\implies \\frac{4x-4x-6}{2x+3}>0 \\implies \\frac{-6}{2x+3}>0'))
+  +step(2,'Analizar factores',
+    `Numerador ${ki('-6<0')} es constante. Valor crítico: ${ki('x=-\\tfrac{3}{2}')} (excluido, denominador = 0).`)
+  +step(3,'Tabla francesa',
+    ftbl(
+      [{tex:ki('x<-\\tfrac{3}{2}')},{tex:ki('x=-\\tfrac{3}{2}'),isCrit:true},{tex:ki('x>-\\tfrac{3}{2}')}],
+      [{label:ki('-6'),                  signs:['-','-','-']},
+       {label:ki('(2x+3)'),              signs:['-','0','+']},
+       {label:ki('E(x)=\\frac{-6}{2x+3}'),signs:['+','∄','-'], isResult:true},
+       {label:'V / F',                    signs:['V','—','F'], isFV:true}]
+    ))
+  +step(4,'Conjunto solución',`Columna V (${ki('x=-\\tfrac{3}{2}')} excluido).`)
+  +res('Solución','\\left(-\\infty,\\,-\\tfrac{3}{2}\\right)');
+}},
+
+/* (e) x/(x+2) ≤ x */
+{id:'ie',label:'(e)',ftex:'\\dfrac{x}{x+2}\\leq x',solution(){
+  return formalInecDef('\\leq')
+  +step(1,'Llevar a la forma ' + ki('E(x)\\leq 0'),
+    kd('\\frac{x}{x+2}-x\\leq 0 \\implies \\frac{x-x(x+2)}{x+2}\\leq 0 \\implies \\frac{-x(x+1)}{x+2}\\leq 0'))
+  +step(2,'Valores críticos',
+    `${ki('x_1=-2')} (excluido), ${ki('x_2=-1')}, ${ki('x_3=0')}.`)
+  +step(3,'Tabla francesa',
+    ftbl(
+      [{tex:ki('x<-2')},{tex:ki('x=-2'),isCrit:true},{tex:ki('-2<x<-1')},{tex:ki('x=-1'),isCrit:true},{tex:ki('-1<x<0')},{tex:ki('x=0'),isCrit:true},{tex:ki('x>0')}],
+      [{label:ki('-x'),    signs:['+','+','+','+','+','0','-']},
+       {label:ki('(x+1)'), signs:['-','-','-','0','+','+','+']},
+       {label:ki('(x+2)'), signs:['-','0','+','+','+','+','+']},
+       {label:ki('E(x)'),  signs:['-','∄','-','0','+','0','-'], isResult:true},
+       {label:'V / F',      signs:['V','—','V','V','F','V','V'], isFV:true}]
+    ))
+  +step(4,'Conjunto solución',`Columnas V (excluir ${ki('x=-2')}).`)
+  +res('Solución','(-\\infty,\\,-2)\\cup[-1,\\,0]');
+}},
+
+/* (f) x⁴ ≥ x² */
+{id:'if',label:'(f)',ftex:'x^4\\geq x^2',solution(){
+  return formalInecDef('\\geq')
+  +step(1,'Llevar a la forma ' + ki('E(x)\\geq 0'),
+    kd('x^4-x^2\\geq 0'))
+  +step(2,'Factorizar',
+    kd('x^2(x-1)(x+1)\\geq 0')
+    +`Valores críticos: ${ki('x_1=-1,\\;x_2=0,\\;x_3=1')}.`)
+  +step(3,'Tabla francesa',
+    ftbl(
+      [{tex:ki('x<-1')},{tex:ki('x=-1'),isCrit:true},{tex:ki('-1<x<0')},{tex:ki('x=0'),isCrit:true},{tex:ki('0<x<1')},{tex:ki('x=1'),isCrit:true},{tex:ki('x>1')}],
+      [{label:ki('x^2'),   signs:['+','+','+','0','+','+','+']},
+       {label:ki('(x+1)'), signs:['-','0','+','+','+','+','+']},
+       {label:ki('(x-1)'), signs:['-','-','-','-','-','0','+']},
+       {label:ki('E(x)'),  signs:['+','0','-','0','-','0','+'], isResult:true},
+       {label:'V / F',      signs:['V','V','F','V','F','V','V'], isFV:true}]
+    ))
+  +step(4,'Conjunto solución',`Columnas V.`)
+  +res('Solución','(-\\infty,\\,-1]\\cup\\{0\\}\\cup[1,\\,+\\infty)');
+}},
+
+/* (g) 1 + 2/(x+1) ≤ 2/x */
+{id:'ig',label:'(g)',ftex:'1+\\dfrac{2}{x+1}\\leq\\dfrac{2}{x}',solution(){
+  return formalInecDef('\\leq')
+  +step(1,'Llevar a la forma ' + ki('E(x)\\leq 0'),
+    kd('1+\\frac{2}{x+1}-\\frac{2}{x}\\leq 0 \\implies \\frac{x^2+x-2}{x(x+1)}\\leq 0'))
+  +step(2,'Factorizar',
+    kd('\\frac{(x+2)(x-1)}{x(x+1)}\\leq 0')
+    +`Valores críticos: ${ki('x_1=-2')}, ${ki('x_2=-1')} (excl.), ${ki('x_3=0')} (excl.), ${ki('x_4=1')}.`)
+  +step(3,'Tabla francesa',
+    ftbl(
+      [{tex:ki('x<-2')},{tex:ki('x=-2'),isCrit:true},{tex:ki('-2<x<-1')},{tex:ki('x=-1'),isCrit:true},{tex:ki('-1<x<0')},{tex:ki('x=0'),isCrit:true},{tex:ki('0<x<1')},{tex:ki('x=1'),isCrit:true},{tex:ki('x>1')}],
+      [{label:ki('(x+2)'), signs:['-','0','+','+','+','+','+','+','+']},
+       {label:ki('(x-1)'), signs:['-','-','-','-','-','-','-','0','+']},
+       {label:ki('x'),      signs:['-','-','-','-','-','0','+','+','+']},
+       {label:ki('(x+1)'), signs:['-','-','-','0','+','+','+','+','+']},
+       {label:ki('E(x)'),  signs:['-','0','+','∄','-','∄','+','0','+'], isResult:true},
+       {label:'V / F',      signs:['V','V','F','—','V','—','F','V','F'], isFV:true}]
+    ))
+  +step(4,'Conjunto solución',`Columnas V (excluir ${ki('x=-1')} y ${ki('x=0')}).`)
+  +res('Solución','(-\\infty,\\,-2]\\cup(-1,\\,0)');
+}},
+
+/* (h) 3/(x−1) − 4/x ≥ 1 */
+{id:'ih',label:'(h)',ftex:'\\dfrac{3}{x-1}-\\dfrac{4}{x}\\geq 1',solution(){
+  return formalInecDef('\\geq')
+  +step(1,'Llevar a la forma ' + ki('E(x)\\geq 0'),
+    kd('\\frac{3}{x-1}-\\frac{4}{x}-1\\geq 0 \\implies \\frac{3x-4(x-1)-x(x-1)}{x(x-1)}\\geq 0 \\implies \\frac{-x^2+4}{x(x-1)}\\geq 0'))
+  +step(2,'Factorizar',
+    kd('\\frac{-(x-2)(x+2)}{x(x-1)}\\geq 0')
+    +`Valores críticos: ${ki('x_1=-2')}, ${ki('x_2=0')} (excl.), ${ki('x_3=1')} (excl.), ${ki('x_4=2')}.`)
+  +step(3,'Tabla francesa',
+    ftbl(
+      [{tex:ki('x<-2')},{tex:ki('x=-2'),isCrit:true},{tex:ki('-2<x<0')},{tex:ki('x=0'),isCrit:true},{tex:ki('0<x<1')},{tex:ki('x=1'),isCrit:true},{tex:ki('1<x<2')},{tex:ki('x=2'),isCrit:true},{tex:ki('x>2')}],
+      [{label:ki('-(x-2)'), signs:['+','+','+','+','+','+','+','0','-']},
+       {label:ki('(x+2)'),  signs:['-','0','+','+','+','+','+','+','+']},
+       {label:ki('x'),       signs:['-','-','-','0','+','+','+','+','+']},
+       {label:ki('(x-1)'),  signs:['-','-','-','-','-','0','+','+','+']},
+       {label:ki('E(x)'),   signs:['-','0','+','∄','-','∄','+','0','-'], isResult:true},
+       {label:'V / F',       signs:['F','V','V','—','F','—','V','V','F'], isFV:true}]
+    ))
+  +step(4,'Conjunto solución',`Columnas V (excluir ${ki('x=0')} y ${ki('x=1')}).`)
+  +res('Solución','[-2,\\,0)\\cup(1,\\,2]');
+}},
+
+/* (i) 6/(x−1) − 6/x ≥ 1 */
+{id:'ii',label:'(i)',ftex:'\\dfrac{6}{x-1}-\\dfrac{6}{x}\\geq 1',solution(){
+  return formalInecDef('\\geq')
+  +step(1,'Llevar a la forma ' + ki('E(x)\\geq 0'),
+    kd('\\frac{6}{x-1}-\\frac{6}{x}-1\\geq 0 \\implies \\frac{6x-6(x-1)-x(x-1)}{x(x-1)}\\geq 0 \\implies \\frac{-x^2+x+6}{x(x-1)}\\geq 0'))
+  +step(2,'Factorizar — resolvente cuadrática',
+    kd('-x^2+x+6=0 \\implies x=\\frac{-1\\pm\\sqrt{1+24}}{-2}=\\frac{-1\\pm5}{-2} \\implies x_1=-2,\\;x_2=3')
+    +kd('\\frac{-(x+2)(x-3)}{x(x-1)}\\geq 0')
+    +`Valores críticos: ${ki('x_1=-2')}, ${ki('x_2=0')} (excl.), ${ki('x_3=1')} (excl.), ${ki('x_4=3')}.`)
+  +step(3,'Tabla francesa',
+    ftbl(
+      [{tex:ki('x<-2')},{tex:ki('x=-2'),isCrit:true},{tex:ki('-2<x<0')},{tex:ki('x=0'),isCrit:true},{tex:ki('0<x<1')},{tex:ki('x=1'),isCrit:true},{tex:ki('1<x<3')},{tex:ki('x=3'),isCrit:true},{tex:ki('x>3')}],
+      [{label:ki('-(x+2)'), signs:['+','0','-','-','-','-','-','-','-']},
+       {label:ki('(x-3)'),  signs:['-','-','-','-','-','-','-','0','+']},
+       {label:ki('x'),       signs:['-','-','-','0','+','+','+','+','+']},
+       {label:ki('(x-1)'),  signs:['-','-','-','-','-','0','+','+','+']},
+       {label:ki('E(x)'),   signs:['-','0','+','∄','+','∄','-','0','+'], isResult:true},
+       {label:'V / F',       signs:['F','V','V','—','V','—','F','V','V'], isFV:true}]
+    ))
+  +step(4,'Conjunto solución',`Columnas V.`)
+  +res('Solución','[-2,\\,0)\\cup(0,\\,1)\\cup[3,\\,+\\infty)');
+}},
+
+/* (j) x/2 ≥ 5/(x+1) + 4 */
+{id:'ij',label:'(j)',ftex:'\\dfrac{x}{2}\\geq\\dfrac{5}{x+1}+4',solution(){
+  return formalInecDef('\\geq')
+  +step(1,'Llevar a la forma ' + ki('E(x)\\geq 0'),
+    kd('\\frac{x}{2}-\\frac{5}{x+1}-4\\geq 0 \\implies \\frac{x(x+1)-10-8(x+1)}{2(x+1)}\\geq 0 \\implies \\frac{x^2-7x-18}{2(x+1)}\\geq 0'))
+  +step(2,'Factorizar',
+    kd('x=\\frac{7\\pm\\sqrt{49+72}}{2}=\\frac{7\\pm11}{2} \\implies x_1=-2,\\;x_2=9')
+    +kd('\\frac{(x+2)(x-9)}{2(x+1)}\\geq 0')
+    +`Valores críticos: ${ki('x_1=-2')}, ${ki('x_2=-1')} (excl.), ${ki('x_3=9')}.`)
+  +step(3,'Tabla francesa',
+    ftbl(
+      [{tex:ki('x<-2')},{tex:ki('x=-2'),isCrit:true},{tex:ki('-2<x<-1')},{tex:ki('x=-1'),isCrit:true},{tex:ki('-1<x<9')},{tex:ki('x=9'),isCrit:true},{tex:ki('x>9')}],
+      [{label:ki('(x+2)'),   signs:['-','0','+','+','+','+','+']},
+       {label:ki('(x-9)'),   signs:['-','-','-','-','-','0','+']},
+       {label:ki('2(x+1)'),  signs:['-','-','-','0','+','+','+']},
+       {label:ki('E(x)'),    signs:['-','0','+','∄','-','0','+'], isResult:true},
+       {label:'V / F',        signs:['F','V','V','—','F','V','V'], isFV:true}]
+    ))
+  +step(4,'Conjunto solución',`Columnas V.`)
+  +res('Solución','[-2,\\,-1)\\cup[9,\\,+\\infty)');
+}},
+
+/* (k) (x+2)/(x+3) < (x−1)/(x−2) */
+{id:'ik',label:'(k)',ftex:'\\dfrac{x+2}{x+3}<\\dfrac{x-1}{x-2}',solution(){
+  return formalInecDef('<')
+  +step(1,'Llevar a la forma ' + ki('E(x)<0'),
+    kd('\\frac{x+2}{x+3}-\\frac{x-1}{x-2}<0 \\implies \\frac{(x+2)(x-2)-(x-1)(x+3)}{(x+3)(x-2)}<0')
+    +kd('\\frac{x^2-4-x^2-2x+3}{(x+3)(x-2)}<0 \\implies \\frac{-2x-1}{(x+3)(x-2)}<0'))
+  +step(2,'Valores críticos',
+    kd('-2x-1=0\\implies x=-\\tfrac{1}{2}')
+    +`Además ${ki('x=-3')} y ${ki('x=2')} excluidos.`)
+  +step(3,'Tabla francesa',
+    ftbl(
+      [{tex:ki('x<-3')},{tex:ki('x=-3'),isCrit:true},{tex:ki('-3<x<-\\tfrac{1}{2}')},{tex:ki('x=-\\tfrac{1}{2}'),isCrit:true},{tex:ki('-\\tfrac{1}{2}<x<2')},{tex:ki('x=2'),isCrit:true},{tex:ki('x>2')}],
+      [{label:ki('(-2x-1)'), signs:['+','+','+','0','-','-','-']},
+       {label:ki('(x+3)'),   signs:['-','0','+','+','+','+','+']},
+       {label:ki('(x-2)'),   signs:['-','-','-','-','-','0','+']},
+       {label:ki('E(x)'),    signs:['-','∄','-','0','+','∄','-'], isResult:true},
+       {label:'V / F',        signs:['V','—','V','F','F','—','V'], isFV:true}]
+    ))
+  +step(4,'Conjunto solución',`Columnas V (estricto, excluir raíces y discontinuidades).`)
+  +res('Solución','(-\\infty,\\,-3)\\cup(-3,\\,-\\tfrac{1}{2})\\cup(2,\\,+\\infty)');
+}},
+
+/* (l) 1/(x+1) + 1/(x+2) ≤ 0 */
+{id:'il',label:'(l)',ftex:'\\dfrac{1}{x+1}+\\dfrac{1}{x+2}\\leq 0',solution(){
+  return formalInecDef('\\leq')
+  +step(1,'Llevar a la forma ' + ki('E(x)\\leq 0'),
+    kd('\\frac{(x+2)+(x+1)}{(x+1)(x+2)}\\leq 0 \\implies \\frac{2x+3}{(x+1)(x+2)}\\leq 0'))
+  +step(2,'Valores críticos',
+    kd('2x+3=0\\implies x=-\\tfrac{3}{2}')
+    +`Además ${ki('x=-2')} y ${ki('x=-1')} excluidos.`)
+  +step(3,'Tabla francesa',
+    ftbl(
+      [{tex:ki('x<-2')},{tex:ki('x=-2'),isCrit:true},{tex:ki('-2<x<-\\tfrac{3}{2}')},{tex:ki('x=-\\tfrac{3}{2}'),isCrit:true},{tex:ki('-\\tfrac{3}{2}<x<-1')},{tex:ki('x=-1'),isCrit:true},{tex:ki('x>-1')}],
+      [{label:ki('(2x+3)'), signs:['-','-','-','0','+','+','+']},
+       {label:ki('(x+2)'),  signs:['-','0','+','+','+','+','+']},
+       {label:ki('(x+1)'),  signs:['-','-','-','-','-','0','+']},
+       {label:ki('E(x)'),   signs:['-','∄','+','0','-','∄','+'], isResult:true},
+       {label:'V / F',       signs:['V','—','F','V','V','—','F'], isFV:true}]
+    ))
+  +step(4,'Conjunto solución',`Columnas V (excluir ${ki('x=-2')} y ${ki('x=-1')}).`)
+  +res('Solución','(-\\infty,\\,-2)\\cup\\left[-\\tfrac{3}{2},\\,-1\\right)');
+}},
+];
+
+/* ── GRID & TOGGLE ───────────────────────────────────────────── */
+function renderInecGrid(){
+  const grid = document.getElementById('grid-inec');
+  if (!grid) return;
+  grid.innerHTML = inecExercises.map(ex=>`
+    <button class="exercise-btn" id="btn-${ex.id}">
+      <span class="ex-label">${ex.label}</span>
+      <span class="ex-formula">${ki(ex.ftex)}</span>
+      <span class="ex-arrow">→</span>
+    </button>`).join('');
+  inecExercises.forEach(ex=>{
+    document.getElementById('btn-'+ex.id).onclick=()=>toggle(ex.id,'sol-inec',inecExercises);
+  });
+}
+renderInecGrid();
+
+
+/* ================================================================
+   PROBLEMAS DE APLICACIÓN
+   ================================================================ */
+
+/* ── CSS extra para animaciones de aplicación ── */
+const aplicCSS = `
+.aplic-wrap { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-top:8px; animation:slideIn .25s ease; }
+.aplic-header { padding:16px 22px; background:var(--card); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.aplic-body { padding:24px 22px; }
+.aplic-anim-wrap { background:#0a0c12; border:1px solid var(--border); border-radius:10px; overflow:hidden; line-height:0; margin-bottom:20px; }
+canvas.aplic-canvas { display:block; width:100%; }
+.aplic-anim-controls { display:flex; gap:8px; margin:10px 0 20px; flex-wrap:wrap; align-items:center; }
+.aplic-slider-wrap { flex:1; min-width:160px; display:flex; align-items:center; gap:10px; }
+.aplic-slider { flex:1; accent-color:var(--accent2); cursor:pointer; }
+.aplic-val { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--accent); min-width:60px; }
+.prob-context { background:#0d1520; border-left:3px solid var(--accent); border-radius:0 8px 8px 0; padding:14px 18px; margin-bottom:22px; font-size:15px; color:var(--text); line-height:1.8; }
+.prob-context strong { color:var(--accent); font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.06em; text-transform:uppercase; display:block; margin-bottom:6px; }
+`;
+if (!document.getElementById('aplic-style')) {
+  const st = document.createElement('style');
+  st.id = 'aplic-style';
+  st.textContent = aplicCSS;
+  document.head.appendChild(st);
+}
+
+/* ── AnimCanvas helper for application problems ── */
+class AplicCanvas {
+  constructor(id, drawFn) {
+    this.id = id;
+    this.drawFn = drawFn;
+    this.param = 0;
+  }
+  mount() {
+    this.canvas = document.getElementById(this.id);
+    if (!this.canvas) return;
+    const w = this.canvas.parentElement.clientWidth || 700;
+    const h = Math.round(w * 0.42);
+    this.canvas.width = w; this.canvas.height = h;
+    this.canvas.style.height = h + 'px';
+    this.draw();
+  }
+  draw() {
+    if (!this.canvas) return;
+    this.drawFn(this.canvas, this.canvas.getContext('2d'), this.param);
+  }
+  setParam(v) { this.param = v; this.draw(); }
+}
+
+const aplicInstances = {};
+
+/* ──────────────────────────────────────────────────────────────
+   PROBLEMA 15 — Temperatura Celsius ↔ Fahrenheit
+   ────────────────────────────────────────────────────────────── */
+function drawTemp(canvas, ctx, highlight) {
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = '#0a0c12'; ctx.fillRect(0,0,W,H);
+
+  // Draw two thermometer scales side by side
+  const pad = 60, scH = H - 80, top = 40;
+  const cx = W * 0.28, fx = W * 0.68;
+  const tubeW = 28, bulbR = 22;
+
+  function drawThermometer(x, minT, maxT, currentT, color, label) {
+    // tube outline
+    ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x - tubeW/2, top, tubeW, scH - bulbR, 14);
+    ctx.stroke();
+
+    // fill level
+    const frac = Math.max(0, Math.min(1, (currentT - minT) / (maxT - minT)));
+    const fillH = (scH - bulbR) * frac;
+    const fillY = top + (scH - bulbR) - fillH;
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.roundRect(x - tubeW/2 + 4, fillY, tubeW - 8, fillH, 8);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // bulb
+    ctx.beginPath();
+    ctx.arc(x, top + scH, bulbR, 0, Math.PI*2);
+    ctx.fillStyle = color; ctx.globalAlpha = 0.9; ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // tick marks and labels
+    ctx.font = '10px JetBrains Mono, monospace';
+    ctx.fillStyle = 'rgba(122,127,148,0.8)';
+    ctx.textAlign = x < W/2 ? 'right' : 'left';
+    const step = (maxT - minT) / 5;
+    for (let i = 0; i <= 5; i++) {
+      const t = minT + i * step;
+      const y = top + (scH - bulbR) - ((scH - bulbR) * i / 5);
+      const tx = x < W/2 ? x - tubeW/2 - 6 : x + tubeW/2 + 6;
+      ctx.fillText(Math.round(t) + '°', tx, y + 3);
+      ctx.strokeStyle = 'rgba(122,127,148,0.3)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x < W/2 ? x - tubeW/2 - 4 : x + tubeW/2 + 4, y);
+      ctx.lineTo(x < W/2 ? x - tubeW/2 : x + tubeW/2, y);
+      ctx.stroke();
+    }
+
+    // current value label
+    ctx.font = 'bold 13px JetBrains Mono, monospace';
+    ctx.fillStyle = color; ctx.textAlign = 'center';
+    ctx.fillText(currentT.toFixed(1) + '°', x, top + scH + bulbR + 18);
+
+    // scale label
+    ctx.font = '11px JetBrains Mono, monospace';
+    ctx.fillStyle = 'rgba(200,200,200,0.7)';
+    ctx.fillText(label, x, top - 14);
+  }
+
+  // param = Celsius value 0..40
+  const C = highlight; // 0..40
+  const F = C * 9/5 + 32;
+
+  drawThermometer(cx, 0, 40, C, '#5b8dee', 'Celsius (°C)');
+  drawThermometer(fx, 32, 104, F, '#e8c84a', 'Fahrenheit (°F)');
+
+  // Arrow + formula in center
+  ctx.textAlign = 'center';
+  ctx.font = '18px serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.fillText('⟷', W/2, H/2);
+
+  ctx.font = '11px JetBrains Mono, monospace';
+  ctx.fillStyle = 'rgba(122,127,148,0.7)';
+  ctx.fillText('F = ⁹⁄₅C + 32', W/2, H/2 + 20);
+
+  // Highlight valid zone [5,30]C on Celsius thermometer
+  if (C >= 5 && C <= 30) {
+    ctx.strokeStyle = '#4ecb8d'; ctx.lineWidth = 2.5;
+    const y5  = top + (scH-bulbR) - ((scH-bulbR)*(5-0)/40);
+    const y30 = top + (scH-bulbR) - ((scH-bulbR)*(30-0)/40);
+    ctx.beginPath();
+    ctx.moveTo(cx - tubeW/2 - 1, y30);
+    ctx.lineTo(cx - tubeW/2 - 10, y30);
+    ctx.lineTo(cx - tubeW/2 - 10, y5);
+    ctx.lineTo(cx - tubeW/2 - 1, y5);
+    ctx.stroke();
+    ctx.font = '10px JetBrains Mono, monospace';
+    ctx.fillStyle = '#4ecb8d'; ctx.textAlign = 'right';
+    ctx.fillText('zona válida', cx - tubeW/2 - 12, (y5+y30)/2 + 3);
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────
+   PROBLEMA 16 — Desigualdad (2x-8)/(1-x) ≤ 2x
+   ────────────────────────────────────────────────────────────── */
+function drawDesig(canvas, ctx, xHighlight) {
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = '#0a0c12'; ctx.fillRect(0,0,W,H);
+
+  const vp = { x0:-2, x1:5, y0:-6, y1:10 };
+  const toC = (x,y) => [(x-vp.x0)/(vp.x1-vp.x0)*W, H-(y-vp.y0)/(vp.y1-vp.y0)*H];
+  const nice = v => Number.isInteger(v)?v+'':parseFloat(v.toFixed(2))+'';
+
+  // Grid
+  ctx.strokeStyle = 'rgba(92,141,238,0.07)'; ctx.lineWidth = 1;
+  for(let x=-2;x<=5;x++){const[cx]=toC(x,0);ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,H);ctx.stroke();}
+  for(let y=-6;y<=10;y+=2){const[,cy]=toC(0,y);ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(W,cy);ctx.stroke();}
+
+  // Axes
+  const [ox,oy]=toC(0,0);
+  ctx.strokeStyle='rgba(232,200,74,0.35)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,oy);ctx.lineTo(W,oy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ox,0);ctx.lineTo(ox,H);ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle='rgba(122,127,148,0.7)';ctx.font='10px JetBrains Mono,monospace';ctx.textAlign='center';
+  for(let x=-2;x<=5;x++){if(x===0)continue;const[cx]=toC(x,0);ctx.fillText(x,cx,oy+13);}
+  ctx.textAlign='right';
+  for(let y=-4;y<=10;y+=2){if(y===0)continue;const[,cy]=toC(0,y);ctx.fillText(y,ox-5,cy+3);}
+
+  // Draw f1(x) = (2x-8)/(1-x)
+  ctx.strokeStyle='#5b8dee';ctx.lineWidth=2;ctx.shadowColor='#5b8dee';ctx.shadowBlur=5;
+  ctx.beginPath();let pen=false,py=null;
+  const N=W*2,dx=(vp.x1-vp.x0)/N;
+  for(let i=0;i<=N;i++){
+    const x=vp.x0+i*dx; let y=(2*x-8)/(1-x);
+    if(!isFinite(y)||isNaN(y)){pen=false;py=null;continue;}
+    if(py!==null&&Math.abs(y-py)>10){pen=false;}
+    const[cx,cy]=toC(x,y);
+    if(!pen){ctx.moveTo(cx,cy);pen=true;}else ctx.lineTo(cx,cy);
+    py=y;
+  }
+  ctx.stroke();ctx.shadowBlur=0;
+
+  // Draw f2(x) = 2x
+  ctx.strokeStyle='#e8c84a';ctx.lineWidth=2;ctx.shadowColor='#e8c84a';ctx.shadowBlur=5;
+  ctx.beginPath();
+  const[cx0,cy0]=toC(vp.x0,2*vp.x0),[cx1,cy1]=toC(vp.x1,2*vp.x1);
+  ctx.moveTo(cx0,cy0);ctx.lineTo(cx1,cy1);ctx.stroke();ctx.shadowBlur=0;
+
+  // Shade solution region: highlight x ≤ some value
+  // Solution: (-∞, -2] ∪ [1/3, 1)  — shade those regions
+  ctx.globalAlpha=0.12;ctx.fillStyle='#4ecb8d';
+  // x ≤ -2
+  const[cxa]=toC(-2,0);
+  ctx.fillRect(0,0,cxa,H);
+  // 1/3 ≤ x < 1
+  const[cxb]=toC(1/3,0),[cxc]=toC(1,0);
+  ctx.fillRect(cxb,0,cxc-cxb,H);
+  ctx.globalAlpha=1;
+
+  // Vertical line at discontinuity x=1
+  ctx.strokeStyle='rgba(224,92,122,0.4)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);
+  const[cxd]=toC(1,0);ctx.beginPath();ctx.moveTo(cxd,0);ctx.lineTo(cxd,H);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Labels
+  ctx.font='11px JetBrains Mono,monospace';
+  ctx.fillStyle='#5b8dee';ctx.textAlign='left';
+  ctx.fillText('f₁=(2x-8)/(1-x)',toC(vp.x0+0.1,7)[0],toC(vp.x0+0.1,7)[1]);
+  ctx.fillStyle='#e8c84a';
+  ctx.fillText('f₂=2x',toC(2,4.5)[0],toC(2,4.5)[1]);
+
+  // Moving x marker
+  if(xHighlight!==undefined){
+    const xv=vp.x0+xHighlight/100*(vp.x1-vp.x0);
+    const[mxc]=toC(xv,0);
+    ctx.strokeStyle='rgba(255,255,255,0.4)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(mxc,0);ctx.lineTo(mxc,H);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='white';ctx.textAlign='center';ctx.font='10px JetBrains Mono,monospace';
+    ctx.fillText('x='+xv.toFixed(2),mxc,H-8);
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────
+   PROBLEMA 17 — Pelota en el aire h = 64 + 8t − 8t²
+   ────────────────────────────────────────────────────────────── */
+function drawPelota(canvas, ctx, tParam) {
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = '#0a0c12'; ctx.fillRect(0,0,W,H);
+
+  const t = tParam / 100 * 10; // 0..10 seconds mapped
+
+  // Layout: left = h(t) graph, right = physical simulation
+  const splitX = W * 0.55;
+
+  // ── LEFT: graph of h(t) ──────────────────────────────────
+  const vp = { t0:0, t1:10, h0:-10, h1:80 };
+  const toC = (tv, hv) => [
+    40 + (tv - vp.t0)/(vp.t1-vp.t0)*(splitX-60),
+    H-40 - (hv - vp.h0)/(vp.h1-vp.h0)*(H-80)
+  ];
+
+  // Grid
+  ctx.strokeStyle='rgba(92,141,238,0.07)';ctx.lineWidth=1;
+  for(let tv=0;tv<=10;tv+=2){const[cx,cy]=toC(tv,0);ctx.beginPath();ctx.moveTo(cx,40);ctx.lineTo(cx,H-40);ctx.stroke();}
+  for(let hv=0;hv<=80;hv+=16){const[cx,cy]=toC(0,hv);ctx.beginPath();ctx.moveTo(40,cy);ctx.lineTo(splitX-20,cy);ctx.stroke();}
+
+  // h=16 line
+  ctx.strokeStyle='rgba(78,203,141,0.4)';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
+  const[,cy16]=toC(0,16);
+  ctx.beginPath();ctx.moveTo(40,cy16);ctx.lineTo(splitX-20,cy16);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#4ecb8d';ctx.font='10px JetBrains Mono,monospace';ctx.textAlign='right';
+  ctx.fillText('h=16',38,cy16+3);
+
+  // h=0 ground
+  ctx.strokeStyle='rgba(232,200,74,0.3)';ctx.lineWidth=1;
+  const[,cy0]=toC(0,0);
+  ctx.beginPath();ctx.moveTo(40,cy0);ctx.lineTo(splitX-20,cy0);ctx.stroke();
+
+  // Shade valid zone (h >= 16): t in [0.5 - sqrt(6)/2, 0.5 + sqrt(6)/2] approx [0.5-1.22, 0.5+1.22]
+  // h=64+8t-8t²=16 → 8t²-8t-48=0 → t²-t-6=0 → t=(1±5)/2 → t=-2,3
+  // So h>=16 for t in [0, 3] (since t>=0 and ball hits ground at t where h=0: 8t²-8t-64=0 → t=4)
+  // Wait: h=64+8t-8t²>=16 → -8t²+8t+48>=0 → t²-t-6<=0 → (t-3)(t+2)<=0 → -2<=t<=3
+  // Since t>=0: t in [0,3]
+  ctx.globalAlpha=0.1;ctx.fillStyle='#4ecb8d';
+  const[cx_s]=toC(0,0),[cx_e]=toC(3,0);
+  ctx.fillRect(cx_s,40,cx_e-cx_s,H-80);
+  ctx.globalAlpha=1;
+
+  // Vertical at t=3
+  ctx.strokeStyle='rgba(78,203,141,0.5)';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+  const[cxt3]=toC(3,0);
+  ctx.beginPath();ctx.moveTo(cxt3,40);ctx.lineTo(cxt3,H-40);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Draw h(t) curve
+  ctx.strokeStyle='#e05c7a';ctx.lineWidth=2.5;ctx.shadowColor='#e05c7a';ctx.shadowBlur=6;
+  ctx.beginPath();
+  for(let i=0;i<=200;i++){
+    const tv=vp.t0+i/200*(vp.t1-vp.t0);
+    const hv=64+8*tv-8*tv*tv;
+    const[cx,cy]=toC(tv,hv);
+    if(i===0)ctx.moveTo(cx,cy);else ctx.lineTo(cx,cy);
+  }
+  ctx.stroke();ctx.shadowBlur=0;
+
+  // Axes
+  ctx.strokeStyle='rgba(232,200,74,0.35)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(40,H-40);ctx.lineTo(splitX-20,H-40);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(40,40);ctx.lineTo(40,H-40);ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle='rgba(122,127,148,0.8)';ctx.font='10px JetBrains Mono,monospace';
+  ctx.textAlign='center';
+  for(let tv=0;tv<=10;tv+=2){const[cx,cy]=toC(tv,0);ctx.fillText(tv+'s',cx,H-25);}
+  ctx.textAlign='right';
+  for(let hv=0;hv<=80;hv+=16){const[cx,cy]=toC(0,hv);ctx.fillText(hv+'m',38,cy+3);}
+  ctx.textAlign='center';
+  ctx.fillStyle='rgba(200,200,200,0.5)';ctx.font='10px JetBrains Mono,monospace';
+  ctx.fillText('t (segundos)',splitX/2,H-8);
+
+  // Current time marker
+  const hCurrent = Math.max(0, 64+8*t-8*t*t);
+  const[mxC,myC]=toC(t,hCurrent);
+  ctx.beginPath();ctx.arc(mxC,myC,5,0,Math.PI*2);
+  ctx.fillStyle= hCurrent>=16 ? '#4ecb8d' : '#e05c7a';
+  ctx.fill();
+  // vertical drop line
+  ctx.strokeStyle='rgba(255,255,255,0.2)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(mxC,myC);ctx.lineTo(mxC,cy0);ctx.stroke();ctx.setLineDash([]);
+
+  // Current values
+  ctx.fillStyle='white';ctx.font='bold 11px JetBrains Mono,monospace';ctx.textAlign='left';
+  ctx.fillText('t = '+t.toFixed(2)+'s', 48, 28);
+  ctx.fillStyle= hCurrent>=16?'#4ecb8d':'#e05c7a';
+  ctx.fillText('h = '+hCurrent.toFixed(1)+'m', 130, 28);
+
+  // ── RIGHT: physical building + ball ───────────────────────
+  const bx = splitX + 30;
+  const groundY = H - 30;
+  const buildH = H * 0.7;
+  const buildW = 40;
+  const totalH = 80; // max height in meters (axis)
+  const pixPerM = buildH / totalH;
+
+  // Sky gradient
+  const sky = ctx.createLinearGradient(splitX, 0, W, 0);
+  sky.addColorStop(0,'#0a0c12'); sky.addColorStop(1,'#0d1a2e');
+  ctx.fillStyle=sky; ctx.fillRect(splitX,0,W-splitX,H);
+
+  // Ground
+  ctx.fillStyle='rgba(78,203,141,0.15)';
+  ctx.fillRect(splitX,groundY,W-splitX,H-groundY);
+  ctx.strokeStyle='rgba(78,203,141,0.3)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(splitX,groundY);ctx.lineTo(W,groundY);ctx.stroke();
+
+  // Building
+  ctx.fillStyle='rgba(91,141,238,0.2)';
+  ctx.strokeStyle='rgba(91,141,238,0.4)';ctx.lineWidth=1.5;
+  ctx.fillRect(bx, groundY-buildH*64/totalH, buildW, buildH*64/totalH);
+  ctx.strokeRect(bx, groundY-buildH*64/totalH, buildW, buildH*64/totalH);
+
+  // h=16 line on building
+  ctx.strokeStyle='rgba(78,203,141,0.6)';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+  const y16 = groundY - 16*pixPerM;
+  ctx.beginPath();ctx.moveTo(bx-10,y16);ctx.lineTo(bx+buildW+40,y16);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#4ecb8d';ctx.font='9px JetBrains Mono,monospace';ctx.textAlign='left';
+  ctx.fillText('16m',bx+buildW+5,y16+3);
+
+  // Ball
+  const ballX = bx + buildW + 25;
+  const ballY = groundY - Math.max(0,hCurrent) * pixPerM;
+  const ballR = 8;
+  ctx.beginPath();ctx.arc(ballX, ballY, ballR, 0, Math.PI*2);
+  const grad = ctx.createRadialGradient(ballX-2,ballY-2,1,ballX,ballY,ballR);
+  grad.addColorStop(0, hCurrent>=16?'#6ee7b7':'#fca5a5');
+  grad.addColorStop(1, hCurrent>=16?'#4ecb8d':'#e05c7a');
+  ctx.fillStyle=grad; ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=1;ctx.stroke();
+
+  // Height arrow
+  ctx.strokeStyle='rgba(255,255,255,0.2)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(bx-5,groundY);ctx.lineTo(bx-5,ballY);ctx.stroke();
+  ctx.font='9px JetBrains Mono,monospace';
+  ctx.fillStyle='rgba(200,200,200,0.6)';ctx.textAlign='right';
+  ctx.fillText(hCurrent.toFixed(0)+'m',bx-7,(groundY+ballY)/2);
+
+  // Label
+  ctx.fillStyle='rgba(200,200,200,0.5)';ctx.textAlign='center';ctx.font='10px JetBrains Mono,monospace';
+  ctx.fillText('64m',bx+buildW/2, groundY-buildH*64/totalH-8);
+}
+
+/* ──────────────────────────────────────────────────────────────
+   DEFINICIÓN DE LOS PROBLEMAS
+   ────────────────────────────────────────────────────────────── */
+const aplicProblems = [
+
+/* P15 — Temperatura */
+{id:'p15', label:'15', ftex:'\\text{Temperatura }5^\\circ C \\leq C \\leq 30^\\circ C',
+solution() {
+  const cid = 'anim_p15';
+  setTimeout(()=>{
+    const ac = new AplicCanvas(cid, drawTemp);
+    aplicInstances[cid] = ac;
+    ac.setParam(15);
+    ac.mount();
+  }, 80);
+
+  return `
+  <div class="aplic-anim-wrap"><canvas class="aplic-canvas" id="${cid}"></canvas></div>
+  <div class="aplic-anim-controls">
+    ${ki('C =')}
+    <div class="aplic-slider-wrap">
+      <input class="aplic-slider" type="range" min="0" max="40" value="15" step="0.5"
+        oninput="aplicInstances['${cid}'].setParam(+this.value);this.nextElementSibling.textContent=this.value+'°C'">
+      <span class="aplic-val">15°C</span>
+    </div>
+    <button class="anim-btn play-btn" onclick="animarTemp('${cid}')">▶ Animar</button>
+  </div>
+  <div class="prob-context"><strong>Enunciado</strong>
+    Una botella de medicina debe conservarse entre ${ki('5^\\circ C')} y ${ki('30^\\circ C')}.
+    Usando ${ki('C=\\tfrac{5}{9}(F-32)')}, ¿qué intervalo en Fahrenheit corresponde?
+  </div>
+  ` + step(1,'Plantear la inecuación compuesta',
+      kd('5 \\leq C \\leq 30'))
+  + step(2,'Sustituir '+ki('C=\\tfrac{5}{9}(F-32)'),
+      kd('5 \\leq \\frac{5}{9}(F-32) \\leq 30'))
+  + step(3,'Multiplicar todo por '+ki('\\tfrac{9}{5}'),
+      kd('5\\cdot\\frac{9}{5} \\leq F-32 \\leq 30\\cdot\\frac{9}{5}')
+      +kd('9 \\leq F-32 \\leq 54'))
+  + step(4,'Sumar 32 en todos los términos',
+      kd('9+32 \\leq F \\leq 54+32')
+      +kd('41 \\leq F \\leq 86'))
+  + res('Intervalo en Fahrenheit','[41^\\circ F,\\;86^\\circ F]');
+}},
+
+/* P16 — Desigualdad racional */
+{id:'p16', label:'16', ftex:'\\dfrac{2x-8}{1-x}\\leq 2x',
+solution() {
+  const cid = 'anim_p16';
+  setTimeout(()=>{
+    const ac = new AplicCanvas(cid, drawDesig);
+    aplicInstances[cid] = ac;
+    ac.setParam(50);
+    ac.mount();
+  }, 80);
+
+  return `
+  <div class="aplic-anim-wrap"><canvas class="aplic-canvas" id="${cid}"></canvas></div>
+  <div class="aplic-anim-controls">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">Mover cursor sobre el gráfico para explorar</span>
+  </div>
+  <div class="prob-context"><strong>Enunciado</strong>
+    Resolver la desigualdad ${ki('\\dfrac{2x-8}{1-x}\\leq 2x')} y expresar la solución en notación de intervalos.
+  </div>
+  ` + formalInecDef('\\leq')
+  + step(1,'Llevar a la forma '+ki('E(x)\\leq 0'),
+      kd('\\frac{2x-8}{1-x}-2x \\leq 0'))
+  + step(2,'Denominador común '+ki('(1-x)'),
+      kd('\\frac{2x-8-2x(1-x)}{1-x}\\leq 0 \\implies \\frac{2x-8-2x+2x^2}{1-x}\\leq 0')
+      +kd('\\frac{2x^2-8}{1-x}\\leq 0 \\implies \\frac{2(x^2-4)}{1-x}\\leq 0')
+      +kd('\\frac{2(x-2)(x+2)}{1-x}\\leq 0'))
+  + step(3,'Valores críticos',
+      `${ki('x_1=-2')}, ${ki('x_2=1')} (excluido), ${ki('x_3=2')}.`)
+  + step(4,'Tabla francesa',
+      ftbl(
+        [{tex:ki('x<-2')},{tex:ki('x=-2'),isCrit:true},{tex:ki('-2<x<1')},{tex:ki('x=1'),isCrit:true},{tex:ki('1<x<2')},{tex:ki('x=2'),isCrit:true},{tex:ki('x>2')}],
+        [{label:ki('2(x+2)'),  signs:['-','0','+','+','+','+','+']},
+         {label:ki('(x-2)'),   signs:['-','-','-','-','-','0','+']},
+         {label:ki('(1-x)'),   signs:['+','+','+','0','-','-','-']},
+         {label:ki('E(x)'),    signs:['-','0','+','∄','+','0','-'], isResult:true},
+         {label:'V / F',       signs:['V','V','F','—','F','V','V'], isFV:true}]
+      ))
+  + step(5,'Conjunto solución',
+      `Columnas V (excluir ${ki('x=1')}).`)
+  + res('Solución','(-\\infty,\\,-2]\\cup[2,\\,+\\infty)');
+}},
+
+/* P17 — Pelota */
+{id:'p17', label:'17', ftex:'h=64+8t-8t^2\\geq 16',
+solution() {
+  const cid = 'anim_p17';
+  setTimeout(()=>{
+    const ac = new AplicCanvas(cid, drawPelota);
+    aplicInstances[cid] = ac;
+    ac.setParam(0);
+    ac.mount();
+  }, 80);
+
+  return `
+  <div class="aplic-anim-wrap"><canvas class="aplic-canvas" id="${cid}"></canvas></div>
+  <div class="aplic-anim-controls">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">${ki('t')} =</span>
+    <div class="aplic-slider-wrap">
+      <input class="aplic-slider" type="range" min="0" max="100" value="0" step="1"
+        oninput="aplicInstances['${cid}'].setParam(+this.value);const tv=(+this.value/100*10).toFixed(2);this.nextElementSibling.textContent=tv+'s'">
+      <span class="aplic-val">0.00s</span>
+    </div>
+    <button class="anim-btn play-btn" onclick="animarPelota('${cid}')">▶ Lanzar</button>
+  </div>
+  <div class="prob-context"><strong>Enunciado</strong>
+    Una pelota es lanzada verticalmente desde lo alto de un edificio de 64 m con velocidad inicial 8 m/s.
+    Su altura es ${ki('h = 64+8t-8t^2')}. ¿Durante qué intervalo de tiempo estará
+    <em>al menos a 16 metros</em> sobre el suelo?
+  </div>
+  ` + step(1,'Plantear la inecuación',
+      kd('64+8t-8t^2 \\geq 16'))
+  + step(2,'Llevar a la forma '+ki('E(t)\\geq 0'),
+      kd('64+8t-8t^2-16 \\geq 0 \\implies -8t^2+8t+48 \\geq 0')
+      +kd('t^2-t-6 \\leq 0 \\quad\\text{(dividiendo por }-8\\text{, se invierte)}'))
+  + step(3,'Factorizar — resolvente cuadrática',
+      kd('t=\\frac{1\\pm\\sqrt{1+24}}{2}=\\frac{1\\pm 5}{2} \\implies t_1=-2,\\;t_2=3')
+      +kd('t^2-t-6=(t+2)(t-3)'))
+  + step(4,'Tabla francesa',
+      ftbl(
+        [{tex:ki('t<-2')},{tex:ki('t=-2'),isCrit:true},{tex:ki('-2<t<3')},{tex:ki('t=3'),isCrit:true},{tex:ki('t>3')}],
+        [{label:ki('(t+2)'),       signs:['-','0','+','+','+']},
+         {label:ki('(t-3)'),       signs:['-','-','-','0','+']},
+         {label:ki('E(t)=(t+2)(t-3)'), signs:['+','0','-','0','+'], isResult:true},
+         {label:'V / F',           signs:['F','F','V','V','F'], isFV:true}]
+      ))
+  + step(5,'Restricción de contexto',
+      `El tiempo ${ki('t\\geq 0')} (no puede ser negativo). La solución matemática es ${ki('-2\\leq t\\leq 3')}, restringida a ${ki('t\\geq 0')} da ${ki('0\\leq t\\leq 3')}.`)
+  + res('Intervalo de tiempo','[0,\\;3] \\text{ segundos}');
+}},
+];
+
+/* ── Animaciones automáticas ── */
+let _aplicTimers = {};
+function animarTemp(cid) {
+  if(_aplicTimers[cid]) clearInterval(_aplicTimers[cid]);
+  let C = 0;
+  const inst = aplicInstances[cid];
+  _aplicTimers[cid] = setInterval(()=>{
+    inst.setParam(C);
+    // Update slider
+    const sl = document.querySelector(`#${cid}`).closest('.aplic-body').querySelector('input[type=range]');
+    if(sl){ sl.value=C; sl.nextElementSibling.textContent=C.toFixed(1)+'°C'; }
+    C += 0.5;
+    if(C>40){ clearInterval(_aplicTimers[cid]); }
+  }, 60);
+}
+function animarPelota(cid) {
+  if(_aplicTimers[cid]) clearInterval(_aplicTimers[cid]);
+  let p = 0;
+  const inst = aplicInstances[cid];
+  _aplicTimers[cid] = setInterval(()=>{
+    inst.setParam(p);
+    const sl = document.querySelector(`#${cid}`).closest('.aplic-body').querySelector('input[type=range]');
+    if(sl){ sl.value=p; sl.nextElementSibling.textContent=(p/100*10).toFixed(2)+'s'; }
+    p += 1;
+    if(p>100){ clearInterval(_aplicTimers[cid]); }
+  }, 80);
+}
+
+/* ── GRID & TOGGLE ── */
+function renderAplicGrid() {
+  const grid = document.getElementById('grid-aplic');
+  if (!grid) return;
+  grid.innerHTML = aplicProblems.map(p=>`
+    <button class="exercise-btn" id="btn-${p.id}">
+      <span class="ex-label">Nº ${p.label}</span>
+      <span class="ex-formula">${ki(p.ftex)}</span>
+      <span class="ex-arrow">→</span>
+    </button>`).join('');
+  aplicProblems.forEach(p=>{
+    document.getElementById('btn-'+p.id).onclick=()=>toggleAplic(p.id);
+  });
+}
+
+function toggleAplic(id) {
+  const solDiv = document.getElementById('sol-aplic');
+  const prob = aplicProblems.find(p=>p.id===id);
+  if (!prob) return;
+  if (openState['aplic']===id) {
+    solDiv.innerHTML=''; openState['aplic']=null;
+    document.getElementById('btn-'+id)?.classList.remove('active-ex');
+    return;
+  }
+  if (openState['aplic']) document.getElementById('btn-'+openState['aplic'])?.classList.remove('active-ex');
+  openState['aplic']=id;
+  document.getElementById('btn-'+id)?.classList.add('active-ex');
+
+  const body = prob.solution();
+  solDiv.innerHTML=`<div class="aplic-wrap">
+    <div class="aplic-header">
+      <span class="anim-title">Problema ${prob.label} &nbsp;<span class="sol-subtitle">${ki(prob.ftex)}</span></span>
+      <button class="close-btn" onclick="closeAplic('${id}')">✕</button>
+    </div>
+    <div class="aplic-body">${body}</div>
+  </div>`;
+  setTimeout(()=>solDiv.scrollIntoView({behavior:'smooth',block:'nearest'}),80);
+}
+function closeAplic(id){
+  document.getElementById('sol-aplic').innerHTML='';
+  openState['aplic']=null;
+  document.getElementById('btn-'+id)?.classList.remove('active-ex');
+}
+renderAplicGrid();
+
+renderGrid(dominioExercises,'grid-dominio','sol-dominio');
+renderGrid(domrecExercises,'grid-domrec','sol-domrec');
+
+/* ================================================================
+   ANIMATION ENGINE — Transformaciones de funciones
+   ================================================================ */
+
+/* AnimGraph: canvas con interpolación entre pasos */
+class AnimGraph {
+  constructor(canvasId, steps) {
+    this.cid = canvasId;
+    this.steps = steps;       // [{fn, color, label, dash}]
+    this.currentStep = 0;
+    this.t = 1;               // interpolation 0→1
+    this.animating = false;
+    this.raf = null;
+    this.vp = { x0:-7, x1:7, y0:-6, y1:6 };
+  }
+
+  mount() {
+    this.canvas = document.getElementById(this.cid);
+    if (!this.canvas) return;
+    this.ctx = this.canvas.getContext('2d');
+    const w = this.canvas.parentElement.clientWidth || 700;
+    const h = Math.round(w * 0.5);
+    this.canvas.width = w; this.canvas.height = h;
+    this.canvas.style.height = h + 'px';
+    this.draw(this.currentStep, 1);
+  }
+
+  toC(x, y) {
+    const W = this.canvas.width, H = this.canvas.height, v = this.vp;
+    return [(x - v.x0) / (v.x1 - v.x0) * W,
+            H - (y - v.y0) / (v.y1 - v.y0) * H];
+  }
+
+  _nice(raw) {
+    const p = Math.pow(10, Math.floor(Math.log10(Math.abs(raw)||1)));
+    const f = raw/p;
+    if (f<1.5) return p; if (f<3.5) return 2*p; if (f<7.5) return 5*p; return 10*p;
+  }
+  _fmt(v) {
+    if (Math.abs(v) > 99) return v.toFixed(0);
+    return Number.isInteger(v) ? v+'' : parseFloat(v.toFixed(1))+'';
+  }
+
+  drawBg() {
+    const c = this.ctx, W = this.canvas.width, H = this.canvas.height, v = this.vp;
+    c.fillStyle = '#0a0c12'; c.fillRect(0,0,W,H);
+    // grid
+    const s = this._nice((v.x1-v.x0)/10);
+    c.strokeStyle = 'rgba(92,141,238,0.07)'; c.lineWidth = 1;
+    for (let x=Math.ceil(v.x0/s)*s; x<=v.x1; x+=s) {
+      const [cx] = this.toC(x,0); c.beginPath(); c.moveTo(cx,0); c.lineTo(cx,H); c.stroke();
+    }
+    for (let y=Math.ceil(v.y0/s)*s; y<=v.y1; y+=s) {
+      const [,cy] = this.toC(0,y); c.beginPath(); c.moveTo(0,cy); c.lineTo(W,cy); c.stroke();
+    }
+    // axes
+    const [ox,oy] = this.toC(0,0);
+    c.strokeStyle = 'rgba(232,200,74,0.35)'; c.lineWidth = 1.5;
+    if (oy>=0&&oy<=H) { c.beginPath(); c.moveTo(0,oy); c.lineTo(W,oy); c.stroke(); }
+    if (ox>=0&&ox<=W) { c.beginPath(); c.moveTo(ox,0); c.lineTo(ox,H); c.stroke(); }
+    // labels
+    c.fillStyle = 'rgba(122,127,148,0.75)'; c.font = '10px JetBrains Mono,monospace';
+    c.textAlign = 'center';
+    for (let x=Math.ceil(v.x0/s)*s; x<=v.x1; x+=s) {
+      if (Math.abs(x)<s*0.1) continue;
+      const [cx] = this.toC(x,0);
+      c.fillText(this._fmt(x), cx, Math.min(Math.max(oy+13,12),H-3));
+    }
+    c.textAlign = 'right';
+    for (let y=Math.ceil(v.y0/s)*s; y<=v.y1; y+=s) {
+      if (Math.abs(y)<s*0.1) continue;
+      const [,cy] = this.toC(0,y);
+      c.fillText(this._fmt(y), Math.min(Math.max(ox-4,4),W-4), cy+3);
+    }
+  }
+
+  drawCurve(fnDef, alpha) {
+    const c = this.ctx, W = this.canvas.width, H = this.canvas.height, v = this.vp;
+    const N = W * 2, dx = (v.x1-v.x0)/N;
+    c.globalAlpha = alpha;
+    c.strokeStyle = fnDef.color || '#5b8dee';
+    c.lineWidth = fnDef.w || 2.5;
+    c.shadowColor = fnDef.color || '#5b8dee';
+    c.shadowBlur = 8;
+    if (fnDef.dash) c.setLineDash(fnDef.dash); else c.setLineDash([]);
+    c.beginPath();
+    let pen = false, py = null;
+    for (let i=0; i<=N; i++) {
+      const x = v.x0 + i*dx; let y;
+      try { y = fnDef.fn(x); } catch(e) { y = NaN; }
+      if (!isFinite(y)||isNaN(y)) { pen=false; py=null; continue; }
+      if (py!==null && Math.abs(y-py)>(v.y1-v.y0)*0.75) { pen=false; }
+      const [cx,cy] = this.toC(x,y);
+      if (!pen) { c.moveTo(cx,cy); pen=true; } else { c.lineTo(cx,cy); }
+      py = y;
+    }
+    c.stroke();
+    c.globalAlpha = 1; c.shadowBlur = 0; c.setLineDash([]);
+  }
+
+  draw(stepIdx, t) {
+    if (!this.canvas) return;
+    this.drawBg();
+    // Draw all previous steps faded
+    for (let i = 0; i < stepIdx; i++) {
+      this.drawCurve(this.steps[i], 0.18);
+    }
+    // Draw current step with t-based alpha (fade in)
+    if (this.steps[stepIdx]) {
+      this.drawCurve(this.steps[stepIdx], t);
+      // label
+      if (t > 0.5 && this.steps[stepIdx].label) {
+        const c = this.ctx;
+        c.globalAlpha = (t - 0.5) * 2;
+        c.font = 'bold 11px JetBrains Mono, monospace';
+        c.fillStyle = this.steps[stepIdx].color || '#5b8dee';
+        c.textAlign = 'left';
+        // find a good label position: evaluate at x=3
+        try {
+          const ly = this.steps[stepIdx].fn(3);
+          const [lx, lyc] = this.toC(3.2, ly);
+          c.fillText(this.steps[stepIdx].label, lx, lyc);
+        } catch(e) {}
+        c.globalAlpha = 1;
+      }
+    }
+  }
+
+  goTo(stepIdx) {
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.animating = true;
+    const duration = 700; // ms
+    const start = performance.now();
+    const animate = (now) => {
+      const elapsed = now - start;
+      const t = Math.min(elapsed / duration, 1);
+      // ease in-out cubic
+      const ease = t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
+      this.draw(stepIdx, ease);
+      if (t < 1) {
+        this.raf = requestAnimationFrame(animate);
+      } else {
+        this.currentStep = stepIdx;
+        this.animating = false;
+        this.draw(stepIdx, 1);
+      }
+    };
+    this.raf = requestAnimationFrame(animate);
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────
+   ANIMATION DEFINITIONS — 10 funciones
+   ────────────────────────────────────────────────────────────── */
+const graficasExercises = [
+ {
+  id:'ga', label:'(a)', ftex:'f(x)=-x+3',
+  steps:[
+   { fn: x=>x,        color:'#5b8dee', label:'y = x',    tex:'y = x',
+     explain:'Partimos de la <b>función identidad</b> ' + ki('y = x') + ': recta que pasa por el origen con pendiente 1.' },
+   { fn: x=>-x,       color:'#e8c84a', label:'y = −x',   tex:'y = -x',
+     explain:'<b>Reflexión respecto al eje x</b>: multiplicamos por −1, la recta ahora tiene pendiente −1. La transformación es ' + ki('y \\mapsto -y') + '.' },
+   { fn: x=>-x+3,     color:'#4ecb8d', label:'y = −x+3', tex:'y = -x+3',
+     explain:'<b>Traslación vertical +3</b>: sumamos 3 a toda la función. La recta sube 3 unidades. Resultado final: ' + ki('f(x) = -x+3') + '.' },
+  ]
+ },
+ {
+  id:'gb', label:'(b)', ftex:'f(x)=\\sqrt{x+2}',
+  steps:[
+   { fn: x=>x>=0?Math.sqrt(x):NaN, color:'#5b8dee', label:'y=√x', tex:'y=\\sqrt{x}',
+     explain:'Partimos de la <b>función raíz cuadrada base</b> ' + ki('y=\\sqrt{x}') + ': definida para ' + ki('x\\geq 0') + ', creciente, con vértice en el origen.' },
+   { fn: x=>x>=-2?Math.sqrt(x+2):NaN, color:'#4ecb8d', label:'y=√(x+2)', tex:'y=\\sqrt{x+2}',
+     explain:'<b>Traslación horizontal −2</b>: reemplazamos ' + ki('x') + ' por ' + ki('x+2') + '. La gráfica se desplaza <b>2 unidades a la izquierda</b>. El nuevo vértice está en ' + ki('(-2,\\,0)') + '.' },
+  ]
+ },
+ {
+  id:'gc', label:'(c)', ftex:'f(x)=4-x^2',
+  steps:[
+   { fn: x=>x*x,     color:'#5b8dee', label:'y=x²', tex:'y=x^2',
+     explain:'Partimos de la <b>parábola base</b> ' + ki('y=x^2') + ': abre hacia arriba, vértice en el origen.' },
+   { fn: x=>-x*x,    color:'#e8c84a', label:'y=−x²', tex:'y=-x^2',
+     explain:'<b>Reflexión respecto al eje x</b>: multiplicamos por −1. La parábola ahora <b>abre hacia abajo</b>.' },
+   { fn: x=>4-x*x,   color:'#4ecb8d', label:'y=4−x²', tex:'y=4-x^2',
+     explain:'<b>Traslación vertical +4</b>: sumamos 4. El vértice sube de ' + ki('(0,0)') + ' a ' + ki('(0,4)') + '. Resultado: ' + ki('f(x)=4-x^2') + '.' },
+  ]
+ },
+ {
+  id:'gd', label:'(d)', ftex:'f(x)=x^2-2x',
+  steps:[
+   { fn: x=>x*x,       color:'#5b8dee', label:'y=x²', tex:'y=x^2',
+     explain:'Partimos de la <b>parábola base</b> ' + ki('y=x^2') + '.' },
+   { fn: x=>x*x-2*x,   color:'#e8c84a', label:'y=x²−2x', tex:'y=x^2-2x',
+     explain:'Escribimos ' + ki('x^2-2x = (x-1)^2 - 1') + ' (completando el cuadrado).<br><b>Traslación horizontal +1</b> y <b>traslación vertical −1</b>: el vértice se mueve de ' + ki('(0,0)') + ' a ' + ki('(1,-1)') + '.' },
+  ]
+ },
+ {
+  id:'ge', label:'(e)', ftex:'f(x)=x+|x|',
+  steps:[
+   { fn: x=>Math.abs(x), color:'#5b8dee', label:'y=|x|', tex:'y=|x|',
+     explain:'Partimos del <b>valor absoluto</b> ' + ki('y=|x|') + ': en forma de V, vértice en el origen.' },
+   { fn: x=>x+Math.abs(x), color:'#4ecb8d', label:'y=x+|x|', tex:'y=x+|x|',
+     explain:'Sumamos ' + ki('x') + ' a la función. Resultado: ' + ki('f(x)=x+|x|') + '.<br>Para ' + ki('x\\geq 0') + ': ' + ki('x+x=2x') + ' (recta de pendiente 2).<br>Para ' + ki('x<0') + ': ' + ki('x+(-x)=0') + ' (constante en 0).' },
+  ]
+ },
+ {
+  id:'gf', label:'(f)', ftex:'f(x)=|2x-2|',
+  steps:[
+   { fn: x=>x,             color:'#5b8dee', label:'y=x', tex:'y=x',
+     explain:'Partimos de la <b>función identidad</b> ' + ki('y=x') + '.' },
+   { fn: x=>2*x,           color:'#c084fc', label:'y=2x', tex:'y=2x',
+     explain:'<b>Escalado vertical ×2</b>: duplicamos la pendiente. La recta se vuelve más empinada.' },
+   { fn: x=>2*x-2,         color:'#e8c84a', label:'y=2x−2', tex:'y=2x-2',
+     explain:'<b>Traslación vertical −2</b>: la recta baja 2 unidades. La raíz ahora está en ' + ki('x=1') + '.' },
+   { fn: x=>Math.abs(2*x-2), color:'#4ecb8d', label:'y=|2x−2|', tex:'y=|2x-2|',
+     explain:'<b>Valor absoluto</b>: reflejamos la parte negativa (para ' + ki('x<1') + ') hacia arriba. Vértice en ' + ki('(1,0)') + '. Resultado: ' + ki('f(x)=|2x-2|') + '.' },
+  ]
+ },
+ {
+  id:'gg', label:'(g)', ftex:'f\\text{ tramos: }3\\text{ / }x-1',
+  vp:{ x0:-3, x1:8, y0:-3, y1:7 },
+  steps:[
+   { fn: x=>3,              color:'#5b8dee', label:'y=3', tex:'y=3',
+     explain:'<b>Rama 1</b>: función constante ' + ki('y=3') + ' para ' + ki('x<2') + '. Es una recta horizontal.' },
+   { fn: x=>x>=2?x-1:NaN,   color:'#e8c84a', label:'y=x−1', tex:'y=x-1',
+     explain:'<b>Rama 2</b>: función lineal ' + ki('y=x-1') + ' para ' + ki('x\\geq 2') + '. En ' + ki('x=2') + ': valor ' + ki('f(2)=1') + '. Hay un salto respecto a la rama 1 (que vale 3).' },
+   { fn: x=>x<2?3:x-1,      color:'#4ecb8d', label:'f(x)', tex:'f(x)',
+     explain:'<b>Función completa</b>: unimos ambas ramas. Hay una discontinuidad de salto en ' + ki('x=2') + '.' },
+  ]
+ },
+ {
+  id:'gh', label:'(h)', ftex:'f\\text{ tramos: }x\\text{ / }x+1',
+  vp:{ x0:-5, x1:5, y0:-5, y1:6 },
+  steps:[
+   { fn: x=>x<=0?x:NaN,      color:'#5b8dee', label:'y=x (x≤0)', tex:'y=x',
+     explain:'<b>Rama 1</b>: función identidad ' + ki('y=x') + ' para ' + ki('x\\leq 0') + '. En ' + ki('x=0') + ': valor ' + ki('f(0)=0') + ' (punto incluido).' },
+   { fn: x=>x>0?x+1:NaN,     color:'#e8c84a', label:'y=x+1 (x>0)', tex:'y=x+1',
+     explain:'<b>Rama 2</b>: función lineal ' + ki('y=x+1') + ' para ' + ki('x>0') + '. En ' + ki('x=0^+') + ': valor ' + ki('1') + ' (punto excluido). Hay un salto de 1 unidad.' },
+   { fn: x=>x<=0?x:x+1,      color:'#4ecb8d', label:'f(x)', tex:'f(x)',
+     explain:'<b>Función completa</b>: las dos ramas comparten la misma pendiente 1 pero con un salto de 1 en ' + ki('x=0') + '.' },
+  ]
+ },
+ {
+  id:'gi', label:'(i)', ftex:'f\\text{ tramos: }1{-}x^2\\text{ / }x',
+  vp:{ x0:-5, x1:6, y0:-4, y1:5 },
+  steps:[
+   { fn: x=>x<=2?1-x*x:NaN,  color:'#5b8dee', label:'y=1−x² (x≤2)', tex:'y=1-x^2',
+     explain:'<b>Rama 1</b>: parábola invertida ' + ki('y=1-x^2') + ' para ' + ki('x\\leq 2') + '. Vértice en ' + ki('(0,1)') + '. En ' + ki('x=2') + ': ' + ki('f(2)=1-4=-3') + '.' },
+   { fn: x=>x>2?x:NaN,       color:'#e8c84a', label:'y=x (x>2)', tex:'y=x',
+     explain:'<b>Rama 2</b>: función identidad ' + ki('y=x') + ' para ' + ki('x>2') + '. En ' + ki('x=2^+') + ': valor ' + ki('2') + '. La función salta de −3 a 2.' },
+   { fn: x=>x<=2?1-x*x:x,    color:'#4ecb8d', label:'f(x)', tex:'f(x)',
+     explain:'<b>Función completa</b>: hay discontinuidad de salto en ' + ki('x=2') + ' (la parábola llega a −3, la recta comienza en 2).' },
+  ]
+ },
+ {
+  id:'gj', label:'(j)', ftex:'f\\text{ tramos: }x^2\\text{ / }2',
+  vp:{ x0:-4, x1:4, y0:-1, y1:5 },
+  steps:[
+   { fn: x=>Math.abs(x)<=1?x*x:NaN, color:'#5b8dee', label:'y=x² (|x|≤1)', tex:'y=x^2',
+     explain:'<b>Rama 1</b>: parábola ' + ki('y=x^2') + ' para ' + ki('|x|\\leq 1') + ', es decir ' + ki('-1\\leq x\\leq 1') + '. Vértice en el origen, valores entre 0 y 1.' },
+   { fn: x=>Math.abs(x)>1?2:NaN,    color:'#e8c84a', label:'y=2 (|x|>1)', tex:'y=2',
+     explain:'<b>Rama 2</b>: constante ' + ki('y=2') + ' para ' + ki('|x|>1') + '. Hay continuidad en ' + ki('x=\\pm 1') + ' ya que ' + ki('(\\pm 1)^2=1') + ' y la constante vale 2 (hay salto).' },
+   { fn: x=>Math.abs(x)<=1?x*x:2,   color:'#4ecb8d', label:'f(x)', tex:'f(x)',
+     explain:'<b>Función completa</b>: la parábola central está "recortada" en ' + ki('x=\\pm 1') + ' y continúa como constante 2 en los extremos. Hay salto en ' + ki('x=\\pm 1') + '.' },
+  ]
+ },
+];
+
+/* ──────────────────────────────────────────────────────────────
+   ANIMATION CONTROLLER
+   ────────────────────────────────────────────────────────────── */
+const animInstances = {};
+
+function buildAnimSolution(ex) {
+  const steps = ex.steps;
+  const cid = 'anim_' + ex.id;
+
+  // Build pills HTML
+  const pills = steps.map((s,i) =>
+    `<button class="anim-step-pill${i===0?' active-pill':''}" id="pill_${cid}_${i}" onclick="animGoTo('${cid}',${i})">${ki(s.tex)}</button>`
+  ).join('');
+
+  return `<div class="anim-body">
+    <div class="anim-canvas-wrap">
+      <canvas class="anim-canvas" id="${cid}"></canvas>
+    </div>
+    <div class="anim-steps-row">${pills}</div>
+    <div class="anim-explain" id="explain_${cid}">
+      <div class="anim-explain-label">Paso 1 de ${steps.length}</div>
+      <div class="anim-explain-text">${steps[0].explain}</div>
+    </div>
+    <div class="anim-controls">
+      <button class="anim-btn" onclick="animPrev('${cid}')">◀ Anterior</button>
+      <button class="anim-btn play-btn" id="playbtn_${cid}" onclick="animPlay('${cid}')">▶ Reproducir</button>
+      <button class="anim-btn" onclick="animNext('${cid}')">Siguiente ▶</button>
+      <div class="anim-progress"><div class="anim-progress-bar" id="prog_${cid}" style="width:${(1/steps.length*100).toFixed(1)}%"></div></div>
+    </div>
+  </div>`;
+}
+
+function animGoTo(cid, idx) {
+  const inst = animInstances[cid];
+  if (!inst) return;
+  const prev = inst.currentStep;
+  inst.currentStep = idx;
+  inst.goTo(idx);
+  // update pills
+  const steps = inst.steps;
+  steps.forEach((_,i) => {
+    const p = document.getElementById('pill_'+cid+'_'+i);
+    if (p) p.classList.toggle('active-pill', i===idx);
+  });
+  // update explain
+  const expl = document.getElementById('explain_'+cid);
+  if (expl && steps[idx]) {
+    expl.querySelector('.anim-explain-label').textContent = `Paso ${idx+1} de ${steps.length}`;
+    expl.querySelector('.anim-explain-text').innerHTML = steps[idx].explain;
+  }
+  // update progress
+  const prog = document.getElementById('prog_'+cid);
+  if (prog) prog.style.width = ((idx+1)/steps.length*100).toFixed(1)+'%';
+}
+
+function animNext(cid) {
+  const inst = animInstances[cid];
+  if (!inst) return;
+  const next = Math.min(inst.currentStep+1, inst.steps.length-1);
+  animGoTo(cid, next);
+}
+function animPrev(cid) {
+  const inst = animInstances[cid];
+  if (!inst) return;
+  const prev = Math.max(inst.currentStep-1, 0);
+  animGoTo(cid, prev);
+}
+
+let _playTimers = {};
+function animPlay(cid) {
+  const inst = animInstances[cid];
+  if (!inst) return;
+  // clear any running playback
+  if (_playTimers[cid]) { clearTimeout(_playTimers[cid]); delete _playTimers[cid]; }
+  const btn = document.getElementById('playbtn_'+cid);
+  // restart from step 0
+  animGoTo(cid, 0);
+  let i = 1;
+  function playNext() {
+    if (i >= inst.steps.length) {
+      if (btn) btn.textContent = '▶ Reproducir';
+      return;
+    }
+    if (btn) btn.textContent = '⏸ Reproduciendo…';
+    animGoTo(cid, i);
+    i++;
+    _playTimers[cid] = setTimeout(playNext, 1400);
+  }
+  _playTimers[cid] = setTimeout(playNext, 1000);
+}
+
+/* ──────────────────────────────────────────────────────────────
+   GRID RENDER for graficas
+   ────────────────────────────────────────────────────────────── */
+function renderGraficasGrid() {
+  const grid = document.getElementById('grid-graficas');
+  grid.innerHTML = graficasExercises.map(ex => `
+    <button class="exercise-btn" id="btn-${ex.id}">
+      <span class="ex-label">${ex.label}</span>
+      <span class="ex-formula">${ki(ex.ftex)}</span>
+      <span class="ex-arrow">→</span>
+    </button>`).join('');
+  graficasExercises.forEach(ex => {
+    document.getElementById('btn-'+ex.id).onclick = () => toggleGrafica(ex.id);
+  });
+}
+
+function toggleGrafica(id) {
+  const solDiv = document.getElementById('sol-graficas');
+  const ex = graficasExercises.find(e => e.id === id);
+  if (!ex) return;
+  if (openState['graficas'] === id) {
+    solDiv.innerHTML = ''; openState['graficas'] = null;
+    document.getElementById('btn-'+id)?.classList.remove('active-ex');
+    return;
+  }
+  if (openState['graficas']) document.getElementById('btn-'+openState['graficas'])?.classList.remove('active-ex');
+  openState['graficas'] = id;
+  document.getElementById('btn-'+id)?.classList.add('active-ex');
+
+  const innerHTML = buildAnimSolution(ex);
+  solDiv.innerHTML = `<div class="anim-wrap">
+    <div class="anim-header">
+      <span class="anim-title">Transformaciones — ${ex.label} &nbsp; <span class="sol-subtitle">${ki(ex.ftex)}</span></span>
+      <button class="close-btn" onclick="closeGrafica('${id}')">✕</button>
+    </div>
+    ${innerHTML}
+  </div>`;
+
+  // Mount animation instance after DOM ready
+  setTimeout(() => {
+    const cid = 'anim_' + ex.id;
+    const inst = new AnimGraph(cid, ex.steps);
+    if (ex.vp) inst.vp = ex.vp;
+    animInstances[cid] = inst;
+    inst.mount();
+  }, 60);
+
+  setTimeout(() => solDiv.scrollIntoView({behavior:'smooth', block:'nearest'}), 80);
+}
+
+function closeGrafica(id) {
+  document.getElementById('sol-graficas').innerHTML = '';
+  openState['graficas'] = null;
+  document.getElementById('btn-'+id)?.classList.remove('active-ex');
+}
+
+renderGraficasGrid();
+
+</script>
+</body>
+</html>
