@@ -1027,8 +1027,8 @@ const inecExercises = [
       [{label:ki('-x'),    signs:['+','+','+','+','+','0','-']},
        {label:ki('(x+1)'), signs:['-','-','-','0','+','+','+']},
        {label:ki('(x+2)'), signs:['-','0','+','+','+','+','+']},
-       {label:ki('E(x)'),  signs:['-','∄','-','0','+','0','-'], isResult:true},
-       {label:'V / F',      signs:['V','—','V','V','F','V','V'], isFV:true}]
+       {label:ki('E(x)'),  signs:['+','∄','-','0','+','0','-'], isResult:true},
+       {label:'V / F',      signs:['F','—','V','V','F','V','V'], isFV:true}]
     ))
   +step(4,'Conjunto solución',`Columnas V (excluir ${ki('x=-2')}).`)
   +res('Solución','(-\\infty,\\,-2)\\cup[-1,\\,0]');
@@ -1070,8 +1070,8 @@ const inecExercises = [
        {label:ki('(x-1)'), signs:['-','-','-','-','-','-','-','0','+']},
        {label:ki('x'),      signs:['-','-','-','-','-','0','+','+','+']},
        {label:ki('(x+1)'), signs:['-','-','-','0','+','+','+','+','+']},
-       {label:ki('E(x)'),  signs:['-','0','+','∄','-','∄','+','0','+'], isResult:true},
-       {label:'V / F',      signs:['V','V','F','—','V','—','F','V','F'], isFV:true}]
+       {label:ki('E(x)'),  signs:['+','0','-','∄','+','∄','-','0','+'], isResult:true},
+       {label:'V / F',      signs:['F','V','V','—','F','—','V','V','F'], isFV:true}]
     ))
   +step(4,'Conjunto solución',`Columnas V (excluir ${ki('x=-1')} y ${ki('x=0')}).`)
   +res('Solución','(-\\infty,\\,-2]\\cup(-1,\\,0)');
@@ -1115,8 +1115,8 @@ const inecExercises = [
        {label:ki('(x-3)'),  signs:['-','-','-','-','-','-','-','0','+']},
        {label:ki('x'),       signs:['-','-','-','0','+','+','+','+','+']},
        {label:ki('(x-1)'),  signs:['-','-','-','-','-','0','+','+','+']},
-       {label:ki('E(x)'),   signs:['-','0','+','∄','+','∄','-','0','+'], isResult:true},
-       {label:'V / F',       signs:['F','V','V','—','V','—','F','V','V'], isFV:true}]
+       {label:ki('E(x)'),   signs:['-','0','+','∄','-','∄','+','0','-'], isResult:true},
+       {label:'V / F',       signs:['F','V','V','—','F','—','V','V','F'], isFV:true}]
     ))
   +step(4,'Conjunto solución',`Columnas V.`)
   +res('Solución','[-2,\\,0)\\cup(0,\\,1)\\cup[3,\\,+\\infty)');
@@ -1159,8 +1159,8 @@ const inecExercises = [
       [{label:ki('(-2x-1)'), signs:['+','+','+','0','-','-','-']},
        {label:ki('(x+3)'),   signs:['-','0','+','+','+','+','+']},
        {label:ki('(x-2)'),   signs:['-','-','-','-','-','0','+']},
-       {label:ki('E(x)'),    signs:['-','∄','-','0','+','∄','-'], isResult:true},
-       {label:'V / F',        signs:['V','—','V','F','F','—','V'], isFV:true}]
+       {label:ki('E(x)'),    signs:['+','∄','-','0','+','∄','-'], isResult:true},
+       {label:'V / F',        signs:['F','—','V','F','F','—','V'], isFV:true}]
     ))
   +step(4,'Conjunto solución',`Columnas V (estricto, excluir raíces y discontinuidades).`)
   +res('Solución','(-\\infty,\\,-3)\\cup(-3,\\,-\\tfrac{1}{2})\\cup(2,\\,+\\infty)');
